@@ -6,14 +6,14 @@
 <title>Turkey Run</title>
 <style>
   :root {
-    --espresso: #2E1A11;
-    --bark: #4E2E1E;
-    --cranberry: #8D1F18;
-    --cranberry-hover: #A82D24;
-    --gold-amber: #F2B84B;
-    --cream: #FAF0D7;
-    --wood-top: #593321;
-    --wood-bottom: #3A2115;
+    --espresso: #1A0F0A;
+    --bark: #331C13;
+    --cranberry: #7E1D17;
+    --cranberry-hover: #9B261E;
+    --gold-amber: #F4BC4A;
+    --cream: #F4E6C4;
+    --wood-top: #49291B;
+    --wood-bottom: #2B1710;
   }
 
   *, *::before, *::after {
@@ -60,10 +60,10 @@
     font-weight: 700;
     color: var(--cream);
     border: 3px solid var(--espresso);
-    border-radius: 10px;
+    border-radius: 3px;
     min-width: 44px;
     min-height: 44px;
-    transition: transform 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+    transition: transform 0.1s ease, background-color 0.12s ease, box-shadow 0.1s ease;
   }
 
   .ui-btn:focus-visible {
@@ -76,19 +76,19 @@
     left: 50%;
     transform: translateX(-50%);
     background: linear-gradient(180deg, var(--cranberry-hover) 0%, var(--cranberry) 100%);
-    padding: 0 36px;
+    padding: 0 38px;
     font-size: clamp(18px, 2.2vw, 24px);
-    letter-spacing: 0.03em;
-    box-shadow: 0 5px 0 var(--espresso), inset 0 2px 0 rgba(250, 240, 215, 0.25);
+    letter-spacing: 0.04em;
+    box-shadow: 4px 4px 0 var(--espresso), inset 0 0 0 2px rgba(244, 230, 196, 0.3);
   }
 
   .ui-btn-primary:hover {
-    background: linear-gradient(180deg, #B8362B 0%, var(--cranberry-hover) 100%);
+    background: linear-gradient(180deg, #B13026 0%, var(--cranberry-hover) 100%);
   }
 
   .ui-btn-primary:active {
-    transform: translateX(-50%) translateY(3px);
-    box-shadow: 0 2px 0 var(--espresso);
+    transform: translateX(-50%) translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--espresso), inset 0 0 0 2px rgba(244, 230, 196, 0.3);
   }
 
   #btn-run {
@@ -97,7 +97,7 @@
   }
 
   #btn-restart {
-    top: 55.6%;
+    top: 51.8%;
     min-height: 48px;
   }
 
@@ -119,16 +119,16 @@
     padding: 6px 10px;
     min-height: 44px;
     min-width: 112px;
-    box-shadow: 0 3px 0 var(--espresso);
+    box-shadow: 3px 3px 0 var(--espresso), inset 0 0 0 1.5px rgba(244, 188, 74, 0.28);
   }
 
   .ui-btn-hud:hover {
-    background: linear-gradient(180deg, #6B402A 0%, var(--wood-top) 100%);
+    background: linear-gradient(180deg, #5E3523 0%, var(--wood-top) 100%);
   }
 
   .ui-btn-hud:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 var(--espresso);
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--espresso);
   }
 
   .pause-actions {
@@ -148,7 +148,7 @@
   }
 
   .pause-actions .ui-btn-primary:active {
-    transform: translateY(3px);
+    transform: translate(3px, 3px);
   }
 
   [hidden] {
@@ -182,7 +182,7 @@
     }
 
     #btn-restart {
-      top: 57%;
+      top: 52.5%;
     }
   }
 

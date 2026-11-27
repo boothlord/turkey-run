@@ -1,4 +1,4 @@
-// Core dimensions, tuning constants, and coherent autumn storybook palette.
+// Core dimensions, tuning constants, and woodblock / linocut storybook autumn palette.
 export const CANVAS_WIDTH = 1280;
 export const CANVAS_HEIGHT = 720;
 export const GROUND_Y = 592;
@@ -40,29 +40,30 @@ export const CHASER_CFG = {
   lungeDuration: 0.65,
 };
 
-// Warm golden-hour autumn storybook palette.
-// Purposeful accent: hearthEmber is reserved strictly for kitchen oven flames and hazard alerts.
+// High-contrast woodblock / linocut autumn storybook palette.
+// Dusk plum anchors distant shadows so warm vermilion, ochre, and ember tones glow cleanly.
 export const PALETTE = {
-  espresso: '#2E1A11',
-  bark: '#4E2E1E',
-  cedar: '#73472D',
-  cinnamon: '#9A6340',
-  burntOrange: '#D96528',
-  pumpkin: '#E8833A',
-  deepRust: '#B54819',
-  goldAmber: '#F2B84B',
-  wheat: '#F8D889',
-  ochre: '#C78A22',
-  barnRed: '#A82D24',
-  scarfCrimson: '#C83E31',
-  cranberry: '#8D1F18',
-  cream: '#FAF0D7',
-  linen: '#F0DFB8',
-  parchmentEdge: '#D8BA88',
-  sage: '#5C6F42',
-  moss: '#3F4F2B',
-  hearthEmber: '#FF6B24',
-  steelLight: '#E7E1D6',
-  steelMid: '#ABA296',
-  steelDark: '#6A625B',
+  espresso: '#1A0F0A',
+  bark: '#331C13',
+  duskPlum: '#3B2B36',
+  cedar: '#6E3B21',
+  cinnamon: '#9A542F',
+  burntOrange: '#D45B22',
+  pumpkin: '#E67A2E',
+  deepRust: '#A43B18',
+  goldAmber: '#F4BC4A',
+  wheat: '#FCE5AC',
+  ochre: '#C9821E',
+  barnRed: '#B83322',
+  scarfCrimson: '#CE3B28',
+  cranberry: '#7E1D17',
+  cream: '#F4E6C4',
+  linen: '#E6D2A4',
+  parchmentEdge: '#C7A974',
+  sage: '#586E43',
+  moss: '#2D4126',
+  hearthEmber: '#FF641E',
+  steelLight: '#E5DEC9',
+  steelMid: '#9B9388',
+  steelDark: '#47403B',
 };

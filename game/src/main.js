@@ -5,6 +5,7 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, S
 import { drawEndOverlay, drawHud, drawTitleOverlay } from './hud.js';
 import { createInput } from './input.js';
 import { drawCovers, drawForegroundSilhouettes, drawHazards, drawItems, drawParticlesAndLeaves, drawSceneBackground } from './parallax.js';
+import { drawWoodcutFrame } from './printcraft.js';
 import { stageShot } from './shots.js';
 import { drawTurkey } from './turkey.js';
 import { createWorld } from './world.js';
@@ -119,6 +120,7 @@ function renderFrame() {
   } else if (world.state.screen === SCREEN_PAUSED || world.state.screen === SCREEN_OVER) {
     drawEndOverlay(ctx, world.state);
   }
+  drawWoodcutFrame(ctx, CANVAS_WIDTH, CANVAS_HEIGHT);
 }
 
 if (shotName) {

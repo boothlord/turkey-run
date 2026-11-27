@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turkey Run</title>
+<style>
+  :root {
+    --espresso: #2E1A11;
+    --bark: #4E2E1E;
+    --cranberry: #8D1F18;
+    --cranberry-hover: #A82D24;
+    --gold-amber: #F2B84B;
+    --cream: #FAF0D7;
+    --wood-top: #593321;
+    --wood-bottom: #3A2115;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--espresso);
+    color: var(--cream);
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  }
+
+  .stage-shell {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--espresso);
+  }
+
+  .stage {
+    position: relative;
+    width: min(100vw, calc(100dvh * 16 / 9));
+    height: min(100dvh, calc(100vw * 9 / 16));
+    max-width: 100%;
+  }
+
+  #game {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  .ui-btn {
+    cursor: pointer;
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-weight: 700;
+    color: var(--cream);
+    border: 3px solid var(--espresso);
+    border-radius: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    transition: transform 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .ui-btn:focus-visible {
+    outline: 3px solid var(--gold-amber);
+    outline-offset: 3px;
+  }
+
+  .ui-btn-primary {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, var(--cranberry-hover) 0%, var(--cranberry) 100%);
+    padding: 0 36px;
+    font-size: clamp(18px, 2.2vw, 24px);
+    letter-spacing: 0.03em;
+    box-shadow: 0 5px 0 var(--espresso), inset 0 2px 0 rgba(250, 240, 215, 0.25);
+  }
+
+  .ui-btn-primary:hover {
+    background: linear-gradient(180deg, #B8362B 0%, var(--cranberry-hover) 100%);
+  }
+
+  .ui-btn-primary:active {
+    transform: translateX(-50%) translateY(3px);
+    box-shadow: 0 2px 0 var(--espresso);
+  }
+
+  #btn-run {
+    top: 44.5%;
+    min-height: 48px;
+  }
+
+  #btn-restart {
+    top: 55.6%;
+    min-height: 48px;
+  }
+
+  .hud-controls {
+    position: absolute;
+    top: 2.5%;
+    right: 1.6%;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 132px;
+  }
+
+  .ui-btn-hud {
+    background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-bottom) 100%);
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    font-size: clamp(11px, 1.05vw, 13px);
+    padding: 6px 10px;
+    min-height: 44px;
+    min-width: 112px;
+    box-shadow: 0 3px 0 var(--espresso);
+  }
+
+  .ui-btn-hud:hover {
+    background: linear-gradient(180deg, #6B402A 0%, var(--wood-top) 100%);
+  }
+
+  .ui-btn-hud:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--espresso);
+  }
+
+  .pause-actions {
+    position: absolute;
+    top: 47.5%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .pause-actions .ui-btn-primary {
+    position: static;
+    transform: none;
+  }
+
+  .pause-actions .ui-btn-primary:active {
+    transform: translateY(3px);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .hud-controls {
+      top: 8px;
+      right: 8px;
+      max-width: none;
+    }
+
+    .ui-btn-hud {
+      min-width: 78px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    #btn-run {
+      top: 46%;
+    }
+
+    #btn-restart {
+      top: 57%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-btn {
+      transition: none;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="stage-shell">
+  <div class="stage">
+    <canvas id="game" width="1280" height="720" aria-label="Turkey Run: jump, flap, duck, and hide to escape the farmer from the barnyard through the Thanksgiving kitchen"></canvas>
+
+    <div id="hud-controls" class="hud-controls" hidden>
+      <button id="btn-pause" type="button" class="ui-btn ui-btn-hud" aria-pressed="false">Pause</button>
+      <button id="btn-sound" type="button" class="ui-btn ui-btn-hud" aria-pressed="false">Sound: On</button>
+    </div>
+
+    <button id="btn-run" type="button" class="ui-btn ui-btn-primary">Run</button>
+    <button id="btn-restart" type="button" class="ui-btn ui-btn-primary" hidden>Run Again</button>
+
+    <div id="pause-actions" class="pause-actions" hidden>
+      <button id="btn-resume" type="button" class="ui-btn ui-btn-primary">Resume</button>
+      <button id="btn-pause-restart" type="button" class="ui-btn ui-btn-primary">Restart</button>
+    </div>
+
+    <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+  </div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,39 +1,42 @@
-// Keyboard and pointer input controller for Turkey Run.
+// Keyboard and pointer input controller for Turkey Run (Jump, Duck/Hide, Feather Dash, Gobble Decoy).
 export function createInput(canvas, callbacks) {
   const held = new Set();
   let jumpQueued = false;
   let hideQueued = false;
+  let dashQueued = false;
+  let decoyQueued = false;
   let pointerDuck = false;
 
-  function isJumpKey(code) {
-    return code === 'Space' || code === 'ArrowUp' || code === 'KeyW';
-  }
-
-  function isDuckKey(code) {
-    return code === 'ArrowDown' || code === 'KeyS';
-  }
+  const isJump = (c) => c === 'Space' || c === 'ArrowUp' || c === 'KeyW';
+  const isDuck = (c) => c === 'ArrowDown' || c === 'KeyS';
 
   function onKeyDown(ev) {
     if (ev.repeat) return;
     callbacks.onInteract();
 
-    if (isJumpKey(ev.code)) {
+    if (isJump(ev.code)) {
       ev.preventDefault();
       held.add('jump');
       jumpQueued = true;
       return;
     }
 
-    if (isDuckKey(ev.code)) {
+    if (isDuck(ev.code)) {
       ev.preventDefault();
       held.add('duck');
       hideQueued = true;
       return;
     }
 
-    if (ev.code === 'ShiftLeft' || ev.code === 'ShiftRight' || ev.code === 'KeyE') {
+    if (ev.code === 'ShiftLeft' || ev.code === 'ShiftRight' || ev.code === 'KeyD') {
       ev.preventDefault();
-      hideQueued = true;
+      dashQueued = true;
+      return;
+    }
+
+    if (ev.code === 'KeyE' || ev.code === 'KeyF') {
+      ev.preventDefault();
+      decoyQueued = true;
       return;
     }
 
@@ -57,8 +60,8 @@ export function createInput(canvas, callbacks) {
   }
 
   function onKeyUp(ev) {
-    if (isJumpKey(ev.code)) held.delete('jump');
-    if (isDuckKey(ev.code)) held.delete('duck');
+    if (isJump(ev.code)) held.delete('jump');
+    if (isDuck(ev.code)) held.delete('duck');
   }
 
   function onPointerDown(ev) {
@@ -95,9 +98,13 @@ export function createInput(canvas, callbacks) {
         jumpHeld: held.has('jump'),
         duckHeld: held.has('duck') || pointerDuck,
         hidePressed: hideQueued,
+        dashPressed: dashQueued,
+        decoyPressed: decoyQueued,
       };
       jumpQueued = false;
       hideQueued = false;
+      dashQueued = false;
+      decoyQueued = false;
       return result;
     },
     destroy() {

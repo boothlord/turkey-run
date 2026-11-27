@@ -72,13 +72,11 @@
   }
 
   .ui-btn-primary {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
     background: linear-gradient(180deg, var(--cranberry-hover) 0%, var(--cranberry) 100%);
-    padding: 0 38px;
-    font-size: clamp(18px, 2.2vw, 24px);
+    padding: 0 34px;
+    font-size: clamp(16px, 2vw, 22px);
     letter-spacing: 0.04em;
+    min-height: 48px;
     box-shadow: 4px 4px 0 var(--espresso), inset 0 0 0 2px rgba(244, 230, 196, 0.3);
   }
 
@@ -87,18 +85,45 @@
   }
 
   .ui-btn-primary:active {
-    transform: translateX(-50%) translate(3px, 3px);
+    transform: translate(3px, 3px);
     box-shadow: 1px 1px 0 var(--espresso), inset 0 0 0 2px rgba(244, 230, 196, 0.3);
   }
 
-  #btn-run {
-    top: 44.5%;
+  .ui-btn-secondary {
+    background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-bottom) 100%);
+    padding: 0 20px;
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    font-size: clamp(13px, 1.4vw, 16px);
     min-height: 48px;
+    box-shadow: 4px 4px 0 var(--espresso), inset 0 0 0 1.5px rgba(244, 188, 74, 0.32);
   }
 
-  #btn-restart {
-    top: 51.8%;
-    min-height: 48px;
+  .ui-btn-secondary:hover {
+    background: linear-gradient(180deg, #5E3523 0%, var(--wood-top) 100%);
+  }
+
+  .ui-btn-secondary:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--espresso);
+  }
+
+  .action-row {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+  }
+
+  #title-actions {
+    top: 44.2%;
+  }
+
+  #end-actions {
+    top: 48.8%;
   }
 
   .hud-controls {
@@ -142,15 +167,6 @@
     justify-content: center;
   }
 
-  .pause-actions .ui-btn-primary {
-    position: static;
-    transform: none;
-  }
-
-  .pause-actions .ui-btn-primary:active {
-    transform: translate(3px, 3px);
-  }
-
   [hidden] {
     display: none !important;
   }
@@ -177,12 +193,19 @@
       font-size: 12px;
     }
 
-    #btn-run {
-      top: 46%;
+    .ui-btn-primary,
+    .ui-btn-secondary {
+      min-height: 44px;
+      padding: 0 14px;
+      font-size: 13px;
     }
 
-    #btn-restart {
-      top: 52.5%;
+    #title-actions {
+      top: 44%;
+    }
+
+    #end-actions {
+      top: 50%;
     }
   }
 
@@ -196,15 +219,22 @@
 <body>
 <main class="stage-shell">
   <div class="stage">
-    <canvas id="game" width="1280" height="720" aria-label="Turkey Run: jump, flap, duck, and hide to escape the farmer from the barnyard through the Thanksgiving kitchen"></canvas>
+    <canvas id="game" width="1280" height="720" aria-label="Turkey Run: jump, flap, duck, hide, dash, and drop decoys to escape the farmer across five zones"></canvas>
 
     <div id="hud-controls" class="hud-controls" hidden>
       <button id="btn-pause" type="button" class="ui-btn ui-btn-hud" aria-pressed="false">Pause</button>
       <button id="btn-sound" type="button" class="ui-btn ui-btn-hud" aria-pressed="false">Sound: On</button>
     </div>
 
-    <button id="btn-run" type="button" class="ui-btn ui-btn-primary">Run</button>
-    <button id="btn-restart" type="button" class="ui-btn ui-btn-primary" hidden>Run Again</button>
+    <div id="title-actions" class="action-row">
+      <button id="btn-run" type="button" class="ui-btn ui-btn-primary">Run</button>
+      <button id="btn-mode-title" type="button" class="ui-btn ui-btn-secondary" aria-pressed="false">Mode: Standard</button>
+    </div>
+
+    <div id="end-actions" class="action-row" hidden>
+      <button id="btn-restart" type="button" class="ui-btn ui-btn-primary">Run Again</button>
+      <button id="btn-mode-over" type="button" class="ui-btn ui-btn-secondary" aria-pressed="false">Mode: Standard</button>
+    </div>
 
     <div id="pause-actions" class="pause-actions" hidden>
       <button id="btn-resume" type="button" class="ui-btn ui-btn-primary">Resume</button>

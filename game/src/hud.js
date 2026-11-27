@@ -1,13 +1,15 @@
-// Woodblock carved signposts HUD, broadsheet title masthead, and editorial ledger end screens.
+// Woodblock carved signposts HUD, ability plaque, 5-zone trail map, broadsheet title, and wax-seal end screen.
 import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
+  MODES,
   PALETTE,
   ROUTE_YARDS,
   SCREEN_OVER,
   SCREEN_PAUSED,
   SCREEN_PLAY,
   SCREEN_TITLE,
+  TURKEY_CFG,
 } from './config.js';
 import { drawCarvedSignpost, drawDeckleBroadsheet } from './printcraft.js';
 
@@ -94,48 +96,135 @@ function drawOrnamentalRule(ctx, cx, y, halfW) {
   ctx.restore();
 }
 
+function drawAbilityBar(ctx, x, y, label, keyHint, cooldown, maxCooldown) {
+  const ready = cooldown <= 0;
+  const pct = ready ? 1 : Math.max(0, Math.min(1, 1 - cooldown / maxCooldown));
+
+  ctx.fillStyle = ready ? PALETTE.wheat : 'rgba(244, 230, 196, 0.72)';
+  ctx.font = 'bold 11.5px "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`${label} [${keyHint}]`, x, y);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = ready ? PALETTE.goldAmber : PALETTE.cream;
+  ctx.fillText(ready ? 'READY' : `${cooldown.toFixed(1)}s`, x + 188, y);
+
+  ctx.fillStyle = PALETTE.espresso;
+  ctx.fillRect(x, y + 5, 188, 7);
+  ctx.fillStyle = ready ? PALETTE.goldAmber : PALETTE.cinnamon;
+  ctx.fillRect(x + 1, y + 6, Math.max(4, 186 * pct), 5);
+}
+
+function drawWaxSealGrade(ctx, cx, cy, gradeInfo, escaped) {
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  // Ribbon tails beneath seal
+  ctx.fillStyle = escaped ? PALETTE.goldAmber : PALETTE.bark;
+  ctx.strokeStyle = PALETTE.espresso;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-14, 18);
+  ctx.lineTo(-22, 52);
+  ctx.lineTo(-10, 44);
+  ctx.lineTo(0, 54);
+  ctx.lineTo(10, 44);
+  ctx.lineTo(22, 52);
+  ctx.lineTo(14, 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Scalloped crimson wax circle
+  ctx.fillStyle = escaped ? PALETTE.cranberry : PALETTE.bark;
+  ctx.beginPath();
+  for (let i = 0; i < 16; i += 1) {
+    const a = (i * Math.PI * 2) / 16;
+    const r = i % 2 === 0 ? 34 : 30;
+    const px = Math.cos(a) * r;
+    const py = Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = PALETTE.goldAmber;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(0, 0, 24, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = PALETTE.cream;
+  ctx.font = 'bold 31px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(gradeInfo.grade, 0, 1);
+  ctx.restore();
+}
+
 export function drawHud(ctx, state) {
   if (state.screen === SCREEN_TITLE) return;
 
-  // Top-left Carved Score & Harvest Signpost
-  drawCarvedSignpost(ctx, 22, 18, 286, 80);
+  // Top-left Score, Harvest & Combo Signpost
+  drawCarvedSignpost(ctx, 22, 18, 302, 80);
   ctx.save();
   ctx.fillStyle = PALETTE.wheat;
   ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('SCORE', 42, 40);
+  ctx.fillText('SCORE', 40, 39);
 
+  if (state.combo >= 2) {
+    ctx.fillStyle = PALETTE.cranberry;
+    ctx.fillRect(102, 26, 42, 18);
+    ctx.strokeStyle = PALETTE.goldAmber;
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(102, 26, 42, 18);
+    ctx.fillStyle = PALETTE.cream;
+    ctx.font = 'bold 12px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`x${state.combo}`, 123, 39);
+  } else if (state.mode === 'roast') {
+    ctx.fillStyle = PALETTE.cranberry;
+    ctx.fillRect(98, 26, 54, 18);
+    ctx.fillStyle = PALETTE.cream;
+    ctx.font = 'bold 10.5px "Trebuchet MS", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ROAST', 125, 39);
+  }
+
+  ctx.textAlign = 'left';
   ctx.fillStyle = PALETTE.cream;
   ctx.font = 'bold 30px "Trebuchet MS", sans-serif';
-  ctx.fillText(String(state.score).padStart(4, '0'), 42, 74);
+  ctx.fillText(String(state.score).padStart(4, '0'), 40, 74);
 
-  drawMiniCorn(ctx, 166, 61);
+  drawMiniCorn(ctx, 174, 61);
   ctx.fillStyle = PALETTE.cream;
   ctx.font = 'bold 16px "Trebuchet MS", sans-serif';
-  ctx.fillText(String(state.cornCount), 180, 67);
+  ctx.fillText(String(state.cornCount), 188, 67);
 
-  drawMiniPumpkin(ctx, 234, 61);
-  ctx.fillText(String(state.pumpkinCount), 252, 67);
+  drawMiniPumpkin(ctx, 244, 61);
+  ctx.fillText(String(state.pumpkinCount), 262, 67);
   ctx.restore();
 
-  // Top-center Trail Map Signpost
-  drawCarvedSignpost(ctx, 356, 18, 568, 80);
+  // Top-center 5-Zone Trail Map Signpost
+  drawCarvedSignpost(ctx, 342, 18, 582, 80);
   ctx.save();
   const yards = Math.floor(state.distanceYards);
   ctx.fillStyle = PALETTE.wheat;
   ctx.font = 'bold 14px Georgia, serif';
   ctx.textAlign = 'left';
-  ctx.fillText(state.zoneName.toUpperCase(), 378, 42);
+  ctx.fillText(`ZONE ${state.zoneId + 1}: ${state.zoneName.toUpperCase()}`, 364, 42);
 
   ctx.fillStyle = PALETTE.cream;
   ctx.font = 'bold 16px "Trebuchet MS", sans-serif';
   ctx.textAlign = 'right';
   ctx.fillText(`${yards} / ${ROUTE_YARDS} yd`, 902, 42);
 
-  // Carved trail track groove + farmer & turkey woodcut markers
-  const barX = 378;
+  const barX = 364;
   const barY = 61;
-  const barW = 512;
+  const barW = 524;
   ctx.fillStyle = PALETTE.espresso;
   ctx.fillRect(barX, barY, barW, 12);
   ctx.strokeStyle = 'rgba(244, 188, 74, 0.25)';
@@ -144,13 +233,13 @@ export function drawHud(ctx, state) {
 
   const progress = Math.max(0, Math.min(1, state.distanceYards / ROUTE_YARDS));
   const fillW = Math.max(10, barW * progress);
-  ctx.fillStyle = state.zoneId === 2 ? PALETTE.hearthEmber : PALETTE.goldAmber;
+  ctx.fillStyle = state.zoneId === 4 ? PALETTE.hearthEmber : PALETTE.goldAmber;
   ctx.fillRect(barX + 1, barY + 2, fillW - 2, 8);
 
-  // Diamond zone boundary milestones
+  // 4 diamond zone boundary milestones (dividing 5 zones)
   ctx.fillStyle = PALETTE.cream;
-  for (let m = 1; m <= 2; m += 1) {
-    const mx = barX + (barW * m) / 3;
+  for (let m = 1; m <= 4; m += 1) {
+    const mx = barX + (barW * m) / 5;
     ctx.beginPath();
     ctx.moveTo(mx, barY - 3);
     ctx.lineTo(mx + 4, barY + 6);
@@ -160,7 +249,7 @@ export function drawHud(ctx, state) {
     ctx.fill();
   }
 
-  // Tiny pine exit glyph at end of trail
+  // Pine exit glyph
   ctx.fillStyle = PALETTE.sage;
   ctx.beginPath();
   ctx.moveTo(barX + barW + 10, barY + 13);
@@ -170,7 +259,7 @@ export function drawHud(ctx, state) {
   ctx.fill();
 
   const turkeyMarkX = barX + progress * barW;
-  const gapNorm = Math.min(0.12, state.chaser.gap / 2200);
+  const gapNorm = Math.min(0.11, state.chaser.gap / 2400);
   const farmerMarkX = Math.max(barX + 6, turkeyMarkX - gapNorm * barW);
   ctx.fillStyle = PALETTE.barnRed;
   ctx.strokeStyle = PALETTE.espresso;
@@ -188,104 +277,109 @@ export function drawHud(ctx, state) {
   ctx.restore();
 
   // Top-right Plumage Lives Plaque
-  drawCarvedSignpost(ctx, 944, 18, 178, 80);
+  drawCarvedSignpost(ctx, 942, 18, 178, 80);
   ctx.save();
   ctx.fillStyle = PALETTE.wheat;
   ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('LIVES', 1033, 40);
+  ctx.fillText('LIVES', 1031, 40);
   for (let i = 0; i < 3; i += 1) {
-    drawTailFeatherLife(ctx, 987 + i * 46, 66, i < state.lives);
+    drawTailFeatherLife(ctx, 985 + i * 46, 66, i < state.lives);
   }
   ctx.restore();
 
-  // Dynamic carved woodcut status banner
+  // Compact Upper-Left Abilities Plaque during play (clear of ground & Farmer silhouette)
+  if (state.screen === SCREEN_PLAY || state.screen === SCREEN_PAUSED) {
+    drawCarvedSignpost(ctx, 22, 108, 224, 68, { cut: 5 });
+    ctx.save();
+    drawAbilityBar(ctx, 40, 127, 'DASH', 'Shift', state.dashCooldown, TURKEY_CFG.dashCooldown);
+    drawAbilityBar(ctx, 40, 155, 'DECOY', 'E', state.decoyCooldown, TURKEY_CFG.decoyCooldown);
+    ctx.restore();
+  }
+
+  // Dynamic Center Woodcut Status Banner
   if (state.screen === SCREEN_PLAY) {
     if (state.turkey.hiding) {
-      drawCarvedSignpost(ctx, 486, 114, 308, 38, { cut: 5 });
+      drawCarvedSignpost(ctx, 486, 110, 308, 38, { cut: 5 });
       ctx.fillStyle = '#DDF0BA';
       ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('HIDDEN: FARMER SEARCHING', 640, 138);
+      ctx.fillText('HIDDEN: FARMER SEARCHING', 640, 134);
     } else if (state.zoneBannerTimer > 0) {
-      drawCarvedSignpost(ctx, 446, 114, 388, 42, { cut: 6 });
+      drawCarvedSignpost(ctx, 446, 110, 388, 42, { cut: 6 });
       ctx.fillStyle = PALETTE.wheat;
       ctx.font = 'bold 19px Georgia, serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`ZONE ${state.zoneId + 1}: ${state.zoneName.toUpperCase()}`, 640, 141);
+      ctx.fillText(`ZONE ${state.zoneId + 1}: ${state.zoneName.toUpperCase()}`, 640, 137);
     } else if (state.feedbackTimer > 0 && state.feedbackText) {
-      drawCarvedSignpost(ctx, 446, 114, 388, 38, { cut: 5 });
+      drawCarvedSignpost(ctx, 446, 110, 388, 38, { cut: 5 });
       ctx.fillStyle = PALETTE.cream;
       ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(state.feedbackText, 640, 138);
+      ctx.fillText(state.feedbackText, 640, 134);
     }
   }
 }
 
-export function drawTitleOverlay(ctx) {
-  // Subtle dark twilight scrim behind woodblock masthead
+export function drawTitleOverlay(ctx, state) {
   const scrim = ctx.createLinearGradient(0, 0, 0, 300);
-  scrim.addColorStop(0, 'rgba(26, 15, 10, 0.52)');
+  scrim.addColorStop(0, 'rgba(26, 15, 10, 0.54)');
   scrim.addColorStop(1, 'rgba(26, 15, 10, 0)');
   ctx.fillStyle = scrim;
   ctx.fillRect(0, 0, CANVAS_WIDTH, 300);
 
   ctx.save();
   ctx.textAlign = 'center';
-  ctx.font = 'bold 92px Georgia, "Palatino Linotype", serif';
+  ctx.font = 'bold 90px Georgia, "Palatino Linotype", serif';
   ctx.lineJoin = 'round';
 
-  // Extruded woodblock drop shadow + heavy espresso ink outline
   ctx.fillStyle = PALETTE.espresso;
-  ctx.fillText('TURKEY RUN', CANVAS_WIDTH * 0.5 + 5, 132);
+  ctx.fillText('TURKEY RUN', CANVAS_WIDTH * 0.5 + 5, 124);
   ctx.lineWidth = 12;
   ctx.strokeStyle = PALETTE.espresso;
-  ctx.strokeText('TURKEY RUN', CANVAS_WIDTH * 0.5, 126);
+  ctx.strokeText('TURKEY RUN', CANVAS_WIDTH * 0.5, 118);
 
-  const titleGrad = ctx.createLinearGradient(0, 54, 0, 132);
+  const titleGrad = ctx.createLinearGradient(0, 48, 0, 124);
   titleGrad.addColorStop(0, PALETTE.cream);
   titleGrad.addColorStop(0.55, PALETTE.goldAmber);
   titleGrad.addColorStop(1, PALETTE.burntOrange);
   ctx.fillStyle = titleGrad;
-  ctx.fillText('TURKEY RUN', CANVAS_WIDTH * 0.5, 126);
+  ctx.fillText('TURKEY RUN', CANVAS_WIDTH * 0.5, 118);
 
-  // Flanking woodcut diamond ornaments beside masthead
   ctx.fillStyle = PALETTE.wheat;
   ctx.strokeStyle = PALETTE.espresso;
   ctx.lineWidth = 2.5;
   for (const side of [-1, 1]) {
-    const ox = CANVAS_WIDTH * 0.5 + side * 344;
+    const ox = CANVAS_WIDTH * 0.5 + side * 340;
     ctx.beginPath();
-    ctx.moveTo(ox, 86);
-    ctx.lineTo(ox + 12, 98);
-    ctx.lineTo(ox, 110);
-    ctx.lineTo(ox - 12, 98);
+    ctx.moveTo(ox, 78);
+    ctx.lineTo(ox + 12, 90);
+    ctx.lineTo(ox, 102);
+    ctx.lineTo(ox - 12, 90);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
   }
 
-  // Deckle-edged storybook broadsheet card (leaving lower farmyard hero & farmer wide open)
-  const cardX = 325;
-  const cardY = 158;
-  const cardW = 630;
-  const cardH = 146;
+  const cardX = 315;
+  const cardY = 148;
+  const cardW = 650;
+  const cardH = 150;
   drawDeckleBroadsheet(ctx, cardX, cardY, cardW, cardH);
 
   ctx.fillStyle = PALETTE.cranberry;
-  ctx.font = 'italic bold 25px Georgia, serif';
-  ctx.fillText('"Dinner is at six. He\'s not on the menu."', CANVAS_WIDTH * 0.5, cardY + 48);
+  ctx.font = 'italic bold 24px Georgia, serif';
+  ctx.fillText('"Dinner is at six. He\'s not on the menu."', CANVAS_WIDTH * 0.5, cardY + 42);
 
-  drawOrnamentalRule(ctx, CANVAS_WIDTH * 0.5, cardY + 66, 170);
+  drawOrnamentalRule(ctx, CANVAS_WIDTH * 0.5, cardY + 60, 180);
 
   ctx.fillStyle = PALETTE.espresso;
-  ctx.font = 'bold 16.5px "Trebuchet MS", sans-serif';
-  ctx.fillText('Dash from The Long Field past Pumpkin Row and out of The Kitchen.', CANVAS_WIDTH * 0.5, cardY + 95);
+  ctx.font = 'bold 16px "Trebuchet MS", sans-serif';
+  ctx.fillText('Outrun five harvest zones, drop decoys, hide, and dash free.', CANVAS_WIDTH * 0.5, cardY + 88);
 
   ctx.fillStyle = PALETTE.bark;
-  ctx.font = '14.5px "Trebuchet MS", sans-serif';
-  ctx.fillText('Space / Up: Jump & Double-Flap   |   Down / S: Duck & Hide', CANVAS_WIDTH * 0.5, cardY + 124);
+  ctx.font = 'bold 13.5px "Trebuchet MS", sans-serif';
+  ctx.fillText('Space: Jump/Flap  ·  Down: Duck/Hide  ·  Shift: Dash  ·  E: Decoy', CANVAS_WIDTH * 0.5, cardY + 118);
   ctx.restore();
 }
 
@@ -312,40 +406,46 @@ export function drawEndOverlay(ctx, state) {
   ctx.fillStyle = 'rgba(26, 15, 10, 0.44)';
   ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-  const cardX = 320;
-  const cardY = 108;
-  const cardW = 640;
-  const cardH = 332;
+  const cardX = 280;
+  const cardY = 64;
+  const cardW = 720;
+  const cardH = 356;
   drawDeckleBroadsheet(ctx, cardX, cardY, cardW, cardH);
 
   const escaped = state.outcome === 'escaped';
   ctx.textAlign = 'center';
-  ctx.font = 'bold 58px Georgia, serif';
+  ctx.font = 'bold 54px Georgia, serif';
   ctx.fillStyle = escaped ? '#2B4024' : PALETTE.cranberry;
-  ctx.fillText(escaped ? 'ESCAPED!' : 'CAUGHT!', 640, cardY + 72);
+  ctx.fillText(escaped ? 'ESCAPED!' : 'CAUGHT!', 600, cardY + 58);
 
+  const gradeTag = state.gradeInfo ? ` · ${state.gradeInfo.title}` : '';
   ctx.fillStyle = PALETTE.espresso;
-  ctx.font = 'bold 17.5px "Trebuchet MS", sans-serif';
+  ctx.font = 'bold 16.5px "Trebuchet MS", sans-serif';
   ctx.fillText(
     escaped
-      ? 'Out past the kitchen oven and safe in the autumn woods.'
+      ? `Out into the autumn woods${gradeTag}.`
       : 'Cornered by the farmer before reaching the woods.',
-    640,
-    cardY + 108,
+    600,
+    cardY + 90,
   );
 
-  drawOrnamentalRule(ctx, 640, cardY + 130, 220);
+  if (state.gradeInfo) {
+    drawWaxSealGrade(ctx, cardX + cardW - 68, cardY + 58, state.gradeInfo, escaped);
+  }
 
-  // Unified editorial 4-column typographic ledger (separated by clean hairline rules, zero KPI cards)
+  drawOrnamentalRule(ctx, 600, cardY + 109, 220);
+
+  // Unified editorial 4-column typographic ledger
+  const bestTimeLabel = state.bestTime !== null ? `${state.bestTime.toFixed(1)}s` : `${state.runTime.toFixed(1)}s`;
   const stats = [
     { label: 'DISTANCE', value: `${Math.floor(state.distanceYards)} yd` },
     { label: 'SCORE', value: String(state.score) },
     { label: 'HARVEST', value: `${state.cornCount + state.pumpkinCount}` },
-    { label: 'BEST', value: String(state.bestScore) },
+    { label: 'BEST TIME', value: bestTimeLabel },
   ];
-  const colW = (cardW - 64) / 4;
-  const startX = cardX + 32;
-  const ledgerTop = cardY + 148;
+  const colW = (cardW - 84) / 4;
+  const startX = cardX + 42;
+  const ledgerTop = cardY + 122;
   for (let i = 0; i < stats.length; i += 1) {
     const cx = startX + colW * (i + 0.5);
     if (i > 0) {
@@ -354,24 +454,47 @@ export function drawEndOverlay(ctx, state) {
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(divX, ledgerTop + 4);
-      ctx.lineTo(divX, ledgerTop + 72);
+      ctx.lineTo(divX, ledgerTop + 64);
       ctx.stroke();
     }
-
     ctx.fillStyle = PALETTE.bark;
-    ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
-    ctx.fillText(stats[i].label, cx, ledgerTop + 20);
+    ctx.font = 'bold 11.5px "Trebuchet MS", sans-serif';
+    ctx.fillText(stats[i].label, cx, ledgerTop + 18);
 
     ctx.fillStyle = PALETTE.espresso;
-    ctx.font = 'bold 28px "Trebuchet MS", sans-serif';
-    ctx.fillText(stats[i].value, cx, ledgerTop + 58);
+    ctx.font = 'bold 26px "Trebuchet MS", sans-serif';
+    ctx.fillText(stats[i].value, cx, ledgerTop + 50);
+  }
+
+  // 4 Woodcut Challenge Medal Stamps
+  const medals = state.medals || [];
+  const badgeW = 152;
+  const gap = 12;
+  const rowX = cardX + (cardW - (medals.length * badgeW + (medals.length - 1) * gap)) * 0.5;
+  const rowY = cardY + 202;
+  for (let i = 0; i < medals.length; i += 1) {
+    const m = medals[i];
+    const bx = rowX + i * (badgeW + gap);
+    ctx.fillStyle = m.earned ? PALETTE.wheat : 'rgba(199, 169, 116, 0.22)';
+    ctx.strokeStyle = m.earned ? PALETTE.cranberry : PALETTE.parchmentEdge;
+    ctx.lineWidth = m.earned ? 2.2 : 1.4;
+    ctx.fillRect(bx, rowY, badgeW, 54);
+    ctx.strokeRect(bx, rowY, badgeW, 54);
+
+    ctx.fillStyle = m.earned ? PALETTE.cranberry : PALETTE.bark;
+    ctx.font = 'bold 12px Georgia, serif';
+    ctx.fillText(m.earned ? `★ ${m.label}` : m.label, bx + badgeW * 0.5, rowY + 21);
+
+    ctx.fillStyle = PALETTE.bark;
+    ctx.font = '10.5px "Trebuchet MS", sans-serif';
+    ctx.fillText(m.desc, bx + badgeW * 0.5, rowY + 40);
   }
 
   ctx.strokeStyle = PALETTE.parchmentEdge;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(cardX + 56, cardY + 238);
-  ctx.lineTo(cardX + cardW - 56, cardY + 238);
+  ctx.moveTo(cardX + 56, cardY + 272);
+  ctx.lineTo(cardX + cardW - 56, cardY + 272);
   ctx.stroke();
 
   ctx.restore();

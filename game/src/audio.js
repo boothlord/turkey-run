@@ -1,4 +1,4 @@
-// Procedural WebAudio synthesizer for rustic foley and chase rhythm (zero network requests).
+// Procedural WebAudio synthesizer for rustic foley, abilities, and 5-zone chase tempo.
 export function createAudio() {
   let ctx = null;
   let muted = false;
@@ -68,6 +68,20 @@ export function createAudio() {
       } else if (ev === 'flap') {
         playNoise(0.11, 780, 0.12);
         playTone(410, 660, 0.12, 'sine', 0.09);
+      } else if (ev === 'dash') {
+        playNoise(0.15, 1150, 0.14);
+        playTone(440, 880, 0.14, 'triangle', 0.11);
+      } else if (ev === 'decoy') {
+        playTone(340, 260, 0.09, 'sawtooth', 0.07, 0.0);
+        playTone(390, 290, 0.1, 'sawtooth', 0.07, 0.09);
+      } else if (ev === 'baited') {
+        playTone(210, 145, 0.14, 'triangle', 0.11);
+        playTone(480, 720, 0.12, 'sine', 0.08, 0.08);
+      } else if (ev === 'stealth') {
+        playTone(520, 780, 0.14, 'sine', 0.09);
+      } else if (ev === 'net_throw') {
+        playNoise(0.14, 920, 0.1);
+        playTone(320, 190, 0.12, 'triangle', 0.08);
       } else if (ev === 'corn') {
         playTone(620, 910, 0.11, 'sine', 0.1);
       } else if (ev === 'pumpkin') {
@@ -97,11 +111,11 @@ export function createAudio() {
 
   function tickMusic(dt, screen, zoneId) {
     if (muted || screen !== 'play') return;
-    const tempo = zoneId === 2 ? 0.17 : zoneId === 1 ? 0.2 : 0.22;
+    const tempos = [0.22, 0.2, 0.185, 0.175, 0.165];
+    const tempo = tempos[Math.min(4, Math.max(0, zoneId))];
     beatClock += dt;
     if (beatClock < tempo) return;
     beatClock -= tempo;
-    // Warm rustic D-pentatonic plucked accompaniment.
     const bassNotes = [146.83, 146.83, 196.0, 220.0, 146.83, 164.81, 196.0, 220.0];
     const pluckNotes = [293.66, 369.99, 440.0, 587.33, 440.0, 392.0, 369.99, 329.63];
     const step = beatStep % 8;

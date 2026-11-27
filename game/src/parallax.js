@@ -1,4 +1,4 @@
-// Woodblock / linocut storybook multi-layer backgrounds, architecture, hazards, props, and escape gate.
+// Woodblock / linocut storybook backgrounds, 5 distinct zones, carved hazards, telegraphs, and exit doorway.
 import { CANVAS_HEIGHT, CANVAS_WIDTH, GROUND_Y, PALETTE, PX_PER_YARD, ROUTE_YARDS } from './config.js';
 import { drawChiselStrokes, getHatchPattern, getPaperPattern } from './printcraft.js';
 
@@ -6,8 +6,6 @@ function drawRibbonCloud(ctx, x, y, scale, flip = 1) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale * flip, scale);
-
-  // Folk-art scrolled cloud base shadow
   ctx.fillStyle = 'rgba(164, 59, 24, 0.28)';
   ctx.beginPath();
   ctx.moveTo(-64, 14);
@@ -17,7 +15,6 @@ function drawRibbonCloud(ctx, x, y, scale, flip = 1) {
   ctx.closePath();
   ctx.fill();
 
-  // Warm cream woodcut cloud body with flat horizontal base & ink contour
   ctx.fillStyle = PALETTE.cream;
   ctx.strokeStyle = PALETTE.bark;
   ctx.lineWidth = 2;
@@ -30,7 +27,6 @@ function drawRibbonCloud(ctx, x, y, scale, flip = 1) {
   ctx.fill();
   ctx.stroke();
 
-  // Engraved horizontal linocut cloud striations
   ctx.strokeStyle = 'rgba(199, 169, 116, 0.65)';
   ctx.lineWidth = 1.6;
   ctx.beginPath();
@@ -46,8 +42,6 @@ function drawGnarledTree(ctx, x, groundY, scale, shadeCol, mainCol, highlightCol
   ctx.save();
   ctx.translate(x, groundY);
   ctx.scale(scale, scale);
-
-  // Twisting woodblock trunk & forked limbs
   ctx.fillStyle = PALETTE.bark;
   ctx.strokeStyle = PALETTE.espresso;
   ctx.lineWidth = 2.6;
@@ -68,7 +62,6 @@ function drawGnarledTree(ctx, x, groundY, scale, shadeCol, mainCol, highlightCol
   ctx.fill();
   ctx.stroke();
 
-  // Organic multi-lobed scalloped foliage silhouette (deep back layer + lit upper crown)
   const traceCanopy = (ox, oy, rx, ry) => {
     ctx.beginPath();
     ctx.moveTo(ox - rx, oy);
@@ -88,7 +81,6 @@ function drawGnarledTree(ctx, x, groundY, scale, shadeCol, mainCol, highlightCol
   traceCanopy(4, -135, 48, 45);
   ctx.fill();
 
-  // Linocut chisel highlight ribs carved into canopy
   drawChiselStrokes(
     ctx,
     [
@@ -108,30 +100,20 @@ function drawBarnComplex(ctx, x, baseY, time) {
   ctx.translate(x, baseY);
   const woodGrain = getHatchPattern(ctx, 'wood');
 
-  // Cylindrical stone silo with mortar courses & domed roof
+  // Silo
   ctx.fillStyle = '#B89E72';
   ctx.strokeStyle = PALETTE.espresso;
   ctx.lineWidth = 2.8;
   ctx.fillRect(158, -178, 46, 178);
   ctx.strokeRect(158, -178, 46, 178);
-  ctx.strokeStyle = 'rgba(51, 28, 19, 0.35)';
-  ctx.lineWidth = 1.6;
-  for (let sy = -152; sy < -10; sy += 26) {
-    ctx.beginPath();
-    ctx.moveTo(158, sy);
-    ctx.lineTo(204, sy);
-    ctx.stroke();
-  }
   ctx.fillStyle = PALETTE.barnRed;
-  ctx.strokeStyle = PALETTE.espresso;
-  ctx.lineWidth = 2.8;
   ctx.beginPath();
   ctx.arc(181, -178, 24, Math.PI, 0);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // Timber gambrel barn with plank striations & roof overhang
+  // Gambrel barn
   ctx.fillStyle = PALETTE.barnRed;
   ctx.beginPath();
   ctx.moveTo(0, 0);
@@ -149,20 +131,7 @@ function drawBarnComplex(ctx, x, baseY, time) {
   }
   ctx.stroke();
 
-  // Vertical wood siding lines
-  ctx.strokeStyle = 'rgba(26, 15, 10, 0.32)';
-  ctx.lineWidth = 1.4;
-  for (let bx = 18; bx < 160; bx += 22) {
-    ctx.beginPath();
-    ctx.moveTo(bx, 0);
-    ctx.lineTo(bx, bx > 30 && bx < 138 ? -160 : -112);
-    ctx.stroke();
-  }
-
-  // Cupola & shingled gambrel roof ridge
   ctx.fillStyle = PALETTE.bark;
-  ctx.strokeStyle = PALETTE.espresso;
-  ctx.lineWidth = 2.6;
   ctx.fillRect(72, -214, 24, 26);
   ctx.strokeRect(72, -214, 24, 26);
   ctx.beginPath();
@@ -183,9 +152,7 @@ function drawBarnComplex(ctx, x, baseY, time) {
   ctx.lineTo(174, -108);
   ctx.stroke();
 
-  // Double cross-braced sliding barn doors + golden hayloft window
   ctx.fillStyle = PALETTE.cranberry;
-  ctx.strokeStyle = PALETTE.cream;
   ctx.lineWidth = 2.6;
   ctx.fillRect(48, -78, 72, 78);
   ctx.strokeRect(48, -78, 72, 78);
@@ -206,16 +173,8 @@ function drawBarnComplex(ctx, x, baseY, time) {
   ctx.strokeStyle = PALETTE.espresso;
   ctx.fillRect(68, -142, 32, 30);
   ctx.strokeRect(68, -142, 32, 30);
-  ctx.strokeStyle = PALETTE.cream;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(84, -142);
-  ctx.lineTo(84, -112);
-  ctx.moveTo(68, -127);
-  ctx.lineTo(100, -127);
-  ctx.stroke();
 
-  // Cross-braced lattice timber windmill
+  // Lattice timber windmill
   ctx.save();
   ctx.translate(-38, -150);
   ctx.strokeStyle = PALETTE.bark;
@@ -230,7 +189,6 @@ function drawBarnComplex(ctx, x, baseY, time) {
   ctx.moveTo(11, 95);
   ctx.lineTo(-9, 60);
   ctx.stroke();
-
   ctx.rotate(time * 0.72);
   for (let b = 0; b < 6; b += 1) {
     ctx.rotate(Math.PI / 3);
@@ -252,8 +210,6 @@ function drawBarnComplex(ctx, x, baseY, time) {
 function drawColonialFarmhouse(ctx, x, baseY, time) {
   ctx.save();
   ctx.translate(x, baseY);
-
-  // Brick chimney + curling woodcut smoke rings
   ctx.fillStyle = PALETTE.cranberry;
   ctx.strokeStyle = PALETTE.espresso;
   ctx.lineWidth = 2.6;
@@ -270,27 +226,13 @@ function drawColonialFarmhouse(ctx, x, baseY, time) {
     ctx.stroke();
   }
 
-  // Timber-and-plaster clapboard cottage body
   ctx.fillStyle = PALETTE.linen;
   ctx.strokeStyle = PALETTE.espresso;
   ctx.lineWidth = 2.8;
   ctx.fillRect(0, -104, 144, 104);
   ctx.strokeRect(0, -104, 144, 104);
 
-  // Clapboard woodcut lines
-  ctx.strokeStyle = 'rgba(51, 28, 19, 0.26)';
-  ctx.lineWidth = 1.3;
-  for (let py = -88; py < 0; py += 16) {
-    ctx.beginPath();
-    ctx.moveTo(0, py);
-    ctx.lineTo(144, py);
-    ctx.stroke();
-  }
-
-  // Steep pitched cedar-shingle gable roof
   ctx.fillStyle = PALETTE.bark;
-  ctx.strokeStyle = PALETTE.espresso;
-  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(-14, -98);
   ctx.lineTo(72, -164);
@@ -299,7 +241,6 @@ function drawColonialFarmhouse(ctx, x, baseY, time) {
   ctx.fill();
   ctx.stroke();
 
-  // Warm glowing cottage windows + timber door
   ctx.fillStyle = PALETTE.goldAmber;
   ctx.fillRect(20, -78, 34, 34);
   ctx.strokeRect(20, -78, 34, 34);
@@ -309,7 +250,6 @@ function drawColonialFarmhouse(ctx, x, baseY, time) {
   ctx.fillRect(58, -56, 28, 56);
   ctx.strokeRect(58, -56, 28, 56);
 
-  // Conical harvest hayrick beside house
   ctx.fillStyle = PALETTE.ochre;
   ctx.beginPath();
   ctx.moveTo(166, 0);
@@ -322,67 +262,19 @@ function drawColonialFarmhouse(ctx, x, baseY, time) {
   ctx.restore();
 }
 
-function drawWellAndWoodpile(ctx, x, baseY) {
-  ctx.save();
-  ctx.translate(x, baseY);
-  // Roofed fieldstone well
-  ctx.fillStyle = '#9D8E7A';
-  ctx.strokeStyle = PALETTE.espresso;
-  ctx.lineWidth = 2.6;
-  ctx.fillRect(10, -44, 62, 44);
-  ctx.strokeRect(10, -44, 62, 44);
-  ctx.fillStyle = PALETTE.bark;
-  ctx.fillRect(14, -104, 7, 60);
-  ctx.fillRect(61, -104, 7, 60);
-  ctx.fillStyle = PALETTE.cranberry;
-  ctx.beginPath();
-  ctx.moveTo(-2, -98);
-  ctx.lineTo(41, -130);
-  ctx.lineTo(84, -98);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Stacked split cordwood pile
-  for (let row = 0; row < 3; row += 1) {
-    const count = 4 - row;
-    for (let col = 0; col < count; col += 1) {
-      const lx = 104 + col * 18 + row * 9;
-      const ly = -10 - row * 16;
-      ctx.fillStyle = PALETTE.cedar;
-      ctx.beginPath();
-      ctx.arc(lx, ly, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = PALETTE.linen;
-      ctx.beginPath();
-      ctx.arc(lx, ly, 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  ctx.restore();
-}
-
-function drawOutdoorBackdrop(ctx, state, isPumpkinZone) {
-  // Twilight-plum-to-burnt-ochre-to-gold gradient sky (distinct from flat orange)
+function drawOutdoorBackdrop(ctx, state) {
+  const isPumpkin = state.zoneId === 1;
   const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-  if (isPumpkinZone) {
-    sky.addColorStop(0, '#593334');
-    sky.addColorStop(0.32, '#C8642B');
-    sky.addColorStop(0.72, '#EEA74E');
-    sky.addColorStop(1, '#FCE3A4');
-  } else {
-    sky.addColorStop(0, '#4E2E36');
-    sky.addColorStop(0.3, '#BF5F2A');
-    sky.addColorStop(0.7, '#EC9E46');
-    sky.addColorStop(1, '#FCE5AC');
-  }
+  sky.addColorStop(0, isPumpkin ? '#593334' : '#4E2E36');
+  sky.addColorStop(0.32, isPumpkin ? '#C8642B' : '#BF5F2A');
+  sky.addColorStop(0.72, isPumpkin ? '#EEA74E' : '#EC9E46');
+  sky.addColorStop(1, '#FCE5AC');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, CANVAS_WIDTH, GROUND_Y);
 
-  // Carved woodblock sunburst + concentric halo rings
-  const sunX = isPumpkinZone ? 915 : 980;
-  const sunY = isPumpkinZone ? 168 : 192;
+  // Carved radial sunburst
+  const sunX = isPumpkin ? 915 : 980;
+  const sunY = isPumpkin ? 168 : 192;
   const glow = ctx.createRadialGradient(sunX, sunY, 20, sunX, sunY, 280);
   glow.addColorStop(0, 'rgba(255, 245, 204, 0.96)');
   glow.addColorStop(0.38, 'rgba(244, 188, 74, 0.42)');
@@ -390,7 +282,6 @@ function drawOutdoorBackdrop(ctx, state, isPumpkinZone) {
   ctx.fillStyle = glow;
   ctx.fillRect(sunX - 280, sunY - 280, 560, 560);
 
-  // Crisp woodcut radial sunburst wedges
   ctx.save();
   ctx.fillStyle = 'rgba(252, 229, 172, 0.14)';
   for (let i = 0; i < 16; i += 1) {
@@ -420,21 +311,18 @@ function drawOutdoorBackdrop(ctx, state, isPumpkinZone) {
   ctx.fill();
   ctx.stroke();
 
-  // Folk-art scrolled ribbon clouds
   const cloudDrift = state.distancePx * 0.04 + state.time * 9;
   for (let i = 0; i < 5; i += 1) {
     const cx = ((i * 310 - cloudDrift) % 1620 + 1620) % 1620 - 160;
-    const cy = 94 + (i % 3) * 42;
-    drawRibbonCloud(ctx, cx, cy, 0.78 + (i % 2) * 0.24, i % 2 === 0 ? 1 : -1);
+    drawRibbonCloud(ctx, cx, 94 + (i % 3) * 42, 0.78 + (i % 2) * 0.24, i % 2 === 0 ? 1 : -1);
   }
 
-  // Migrating geese silhouette V-flock
+  // Migrating geese V-flock
   const birdShift = (state.time * 28 + state.distancePx * 0.06) % 1400;
-  const flockX = 1320 - birdShift;
   ctx.strokeStyle = PALETTE.espresso;
   ctx.lineWidth = 2.4;
   for (let b = 0; b < 5; b += 1) {
-    const bx = flockX + b * 24;
+    const bx = 1320 - birdShift + b * 24;
     const by = 122 + Math.abs(b - 2) * 13 + Math.sin(state.time * 6 + b) * 3;
     ctx.beginPath();
     ctx.moveTo(bx - 9, by - 3);
@@ -443,7 +331,7 @@ function drawOutdoorBackdrop(ctx, state, isPumpkinZone) {
     ctx.stroke();
   }
 
-  // Far dusk-plum mountain & treeline ridge (0.12x parallax)
+  // Far mountain ridge (0.12x)
   const farShift = state.distancePx * 0.12;
   ctx.fillStyle = PALETTE.duskPlum;
   ctx.beginPath();
@@ -451,27 +339,24 @@ function drawOutdoorBackdrop(ctx, state, isPumpkinZone) {
   for (let x = 0; x <= CANVAS_WIDTH + 24; x += 24) {
     const wx = x + farShift;
     const spire = Math.abs(Math.sin(wx * 0.031)) * 16;
-    const hy = 398 + Math.sin(wx * 0.004) * 38 + Math.cos(wx * 0.002) * 20 - spire;
-    ctx.lineTo(x, hy);
+    ctx.lineTo(x, 398 + Math.sin(wx * 0.004) * 38 + Math.cos(wx * 0.002) * 20 - spire);
   }
   ctx.lineTo(CANVAS_WIDTH, GROUND_Y);
   ctx.closePath();
   ctx.fill();
 
-  // Mid-far rolling hills with diagonal carved linocut furrows (0.26x parallax)
+  // Mid-far rolling hills (0.26x)
   const midShift = state.distancePx * 0.26;
-  ctx.fillStyle = isPumpkinZone ? '#87411D' : '#9B5022';
+  ctx.fillStyle = isPumpkin ? '#87411D' : '#9B5022';
   ctx.beginPath();
   ctx.moveTo(0, GROUND_Y);
   for (let x = 0; x <= CANVAS_WIDTH + 32; x += 32) {
     const wx = x + midShift;
-    const hy = 462 + Math.sin(wx * 0.0056 + 1.1) * 28 + Math.cos(wx * 0.0026) * 16;
-    ctx.lineTo(x, hy);
+    ctx.lineTo(x, 462 + Math.sin(wx * 0.0056 + 1.1) * 28 + Math.cos(wx * 0.0026) * 16);
   }
   ctx.lineTo(CANVAS_WIDTH, GROUND_Y);
   ctx.closePath();
   ctx.fill();
-
   const hatch = getHatchPattern(ctx, 'dark');
   if (hatch) {
     ctx.fillStyle = hatch;
@@ -481,7 +366,7 @@ function drawOutdoorBackdrop(ctx, state, isPumpkinZone) {
   ctx.lineWidth = 2.4;
   ctx.stroke();
 
-  // Mid-far varied storybook buildings & gnarled woodblock oaks (0.36x parallax)
+  // Mid-far barns, farmhouses & oaks (0.36x)
   const propShift = state.distancePx * 0.36;
   const span = 880;
   const startCell = Math.floor(propShift / span) - 1;
@@ -489,28 +374,22 @@ function drawOutdoorBackdrop(ctx, state, isPumpkinZone) {
     const bx = cell * span - propShift;
     const variant = ((cell % 3) + 3) % 3;
     drawGnarledTree(ctx, bx + 78, 494, 0.94, PALETTE.deepRust, PALETTE.burntOrange, PALETTE.goldAmber);
-    if (variant === 0) {
-      drawBarnComplex(ctx, bx + 225, 496, state.time);
-    } else if (variant === 1) {
-      drawColonialFarmhouse(ctx, bx + 215, 496, state.time);
-    } else {
-      drawGnarledTree(ctx, bx + 265, 498, 1.14, PALETTE.cranberry, PALETTE.deepRust, PALETTE.pumpkin);
-      drawWellAndWoodpile(ctx, bx + 360, 498);
-    }
+    if (variant === 0) drawBarnComplex(ctx, bx + 225, 496, state.time);
+    else if (variant === 1) drawColonialFarmhouse(ctx, bx + 215, 496, state.time);
+    else drawGnarledTree(ctx, bx + 295, 498, 1.16, PALETTE.cranberry, PALETTE.deepRust, PALETTE.pumpkin);
     drawGnarledTree(ctx, bx + 538, 498, 1.04, PALETTE.deepRust, PALETTE.goldAmber, PALETTE.wheat);
     drawGnarledTree(ctx, bx + 704, 494, 0.88, PALETTE.cranberry, PALETTE.scarfCrimson, PALETTE.pumpkin);
   }
 
-  // Dense cornfield or pumpkin vine ridge (0.56x parallax)
+  // Cornfield or pumpkin vine ridge (0.56x)
   const ridgeShift = state.distancePx * 0.56;
-  ctx.fillStyle = isPumpkinZone ? '#5B2E17' : '#6A3818';
+  ctx.fillStyle = isPumpkin ? '#5B2E17' : '#6A3818';
   ctx.fillRect(0, 508, CANVAS_WIDTH, GROUND_Y - 508);
-
   const itemStep = 86;
   const firstIdx = Math.floor(ridgeShift / itemStep) - 1;
   for (let i = firstIdx; i <= firstIdx + 17; i += 1) {
     const rx = i * itemStep - ridgeShift;
-    if (isPumpkinZone) {
+    if (isPumpkin) {
       ctx.fillStyle = PALETTE.moss;
       ctx.strokeStyle = PALETTE.espresso;
       ctx.lineWidth = 2;
@@ -518,14 +397,10 @@ function drawOutdoorBackdrop(ctx, state, isPumpkinZone) {
       ctx.ellipse(rx + 28, 534, 34, 14, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-
       ctx.fillStyle = i % 2 === 0 ? PALETTE.pumpkin : PALETTE.burntOrange;
       ctx.beginPath();
       ctx.ellipse(rx + 28, 524, 19, 15, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(rx + 28, 524, 9, 15, 0, 0, Math.PI * 2);
       ctx.stroke();
     } else {
       const lean = ((i % 3) - 1) * 6 + Math.sin(state.time * 2.4 + i) * 3.5;
@@ -540,7 +415,6 @@ function drawOutdoorBackdrop(ctx, state, isPumpkinZone) {
       ctx.lineWidth = 2.8;
       ctx.stroke();
 
-      // Paired arching ribbon corn leaves & top feather tassel
       ctx.fillStyle = i % 2 === 0 ? '#D99B2B' : '#C28222';
       ctx.strokeStyle = PALETTE.espresso;
       ctx.lineWidth = 1.6;
@@ -551,7 +425,6 @@ function drawOutdoorBackdrop(ctx, state, isPumpkinZone) {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-
       ctx.beginPath();
       ctx.moveTo(rx + 24 + lean * 0.7, 482);
       ctx.quadraticCurveTo(rx + 46, 466, rx + 52, 490);
@@ -559,21 +432,10 @@ function drawOutdoorBackdrop(ctx, state, isPumpkinZone) {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-
-      // Tassel forks
-      ctx.strokeStyle = PALETTE.wheat;
-      ctx.lineWidth = 1.5;
-      const tx = rx + 26 + lean * 1.3;
-      ctx.beginPath();
-      ctx.moveTo(tx, topH);
-      ctx.lineTo(tx - 6, topH - 10);
-      ctx.moveTo(tx, topH);
-      ctx.lineTo(tx + 5, topH - 12);
-      ctx.stroke();
     }
   }
 
-  // Hand-split cedar fence with notched posts (0.72x parallax)
+  // Cedar fence (0.72x)
   const fenceShift = state.distancePx * 0.72;
   const postStep = 148;
   const pStart = Math.floor(fenceShift / postStep) - 1;
@@ -586,10 +448,9 @@ function drawOutdoorBackdrop(ctx, state, isPumpkinZone) {
   ctx.strokeRect(0, 560, CANVAS_WIDTH, 9);
   for (let i = pStart; i <= pStart + 11; i += 1) {
     const px = i * postStep - fenceShift;
-    const tilt = ((i % 3) - 1) * 0.03;
     ctx.save();
     ctx.translate(px + 8, 592);
-    ctx.rotate(tilt);
+    ctx.rotate(((i % 3) - 1) * 0.03);
     ctx.fillStyle = PALETTE.bark;
     ctx.beginPath();
     ctx.moveTo(-8, 0);
@@ -604,12 +465,139 @@ function drawOutdoorBackdrop(ctx, state, isPumpkinZone) {
   }
 }
 
-function drawKitchenBackdrop(ctx, state) {
-  // Smoked pine upper plaster & colonial half-timber beams
+function drawBarnAlleyBackdrop(ctx, state) {
+  // Warm twilight amber barn interior with open loft arches & swinging barn lanterns
   const wall = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-  wall.addColorStop(0, '#3D2218');
-  wall.addColorStop(0.42, '#6A3A23');
-  wall.addColorStop(1, '#8C4E2C');
+  wall.addColorStop(0, '#422014');
+  wall.addColorStop(0.45, '#7A3D1E');
+  wall.addColorStop(1, '#A45B2A');
+  ctx.fillStyle = wall;
+  ctx.fillRect(0, 0, CANVAS_WIDTH, GROUND_Y);
+
+  const shift = state.distancePx * 0.4;
+  const baySpan = 560;
+  const bayStart = Math.floor(shift / baySpan) - 1;
+  for (let b = bayStart; b <= bayStart + 4; b += 1) {
+    const bx = b * baySpan - shift;
+    // Open twilight barn archway window
+    ctx.fillStyle = PALETTE.espresso;
+    ctx.beginPath();
+    ctx.moveTo(bx + 120, 420);
+    ctx.lineTo(bx + 120, 175);
+    ctx.arc(bx + 240, 175, 120, Math.PI, 0);
+    ctx.lineTo(bx + 360, 420);
+    ctx.closePath();
+    ctx.fill();
+
+    const archSky = ctx.createLinearGradient(0, 60, 0, 420);
+    archSky.addColorStop(0, '#593334');
+    archSky.addColorStop(0.55, '#DF7633');
+    archSky.addColorStop(1, '#FCE3A4');
+    ctx.fillStyle = archSky;
+    ctx.beginPath();
+    ctx.moveTo(bx + 132, 412);
+    ctx.lineTo(bx + 132, 178);
+    ctx.arc(bx + 240, 178, 108, Math.PI, 0);
+    ctx.lineTo(bx + 348, 412);
+    ctx.closePath();
+    ctx.fill();
+
+    // Hayloft shelves & timber posts
+    ctx.fillStyle = PALETTE.bark;
+    ctx.strokeStyle = PALETTE.espresso;
+    ctx.lineWidth = 3;
+    ctx.fillRect(bx, 24, 34, GROUND_Y - 24);
+    ctx.strokeRect(bx, 24, 34, GROUND_Y - 24);
+    ctx.fillRect(bx + 34, 412, 480, 18);
+    ctx.strokeRect(bx + 34, 412, 480, 18);
+
+    // Golden stacked hay bales in upper loft
+    ctx.fillStyle = PALETTE.goldAmber;
+    ctx.fillRect(bx + 390, 354, 110, 58);
+    ctx.strokeRect(bx + 390, 354, 110, 58);
+    ctx.fillStyle = PALETTE.ochre;
+    ctx.fillRect(bx + 410, 304, 86, 50);
+    ctx.strokeRect(bx + 410, 304, 86, 50);
+
+    // Warm hanging barn lantern
+    const lx = bx + 240;
+    const sway = Math.sin(state.time * 2.2 + b) * 6;
+    const lg = ctx.createRadialGradient(lx + sway, 138, 8, lx + sway, 138, 130);
+    lg.addColorStop(0, 'rgba(255, 224, 130, 0.72)');
+    lg.addColorStop(1, 'rgba(255, 168, 48, 0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(lx - 130, 10, 260, 260);
+    ctx.strokeStyle = PALETTE.espresso;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(lx, 24);
+    ctx.lineTo(lx + sway, 120);
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.wheat;
+    ctx.fillRect(lx + sway - 12, 120, 24, 32);
+    ctx.strokeRect(lx + sway - 12, 120, 24, 32);
+  }
+  ctx.fillStyle = PALETTE.espresso;
+  ctx.fillRect(0, 0, CANVAS_WIDTH, 28);
+}
+
+function drawPantryBackdrop(ctx, state) {
+  // High-contrast cellar lime plaster shelves stocked with cider jugs & copper ware
+  const wall = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+  wall.addColorStop(0, '#6B4229');
+  wall.addColorStop(0.55, '#AD8053');
+  wall.addColorStop(1, '#7A4627');
+  ctx.fillStyle = wall;
+  ctx.fillRect(0, 0, CANVAS_WIDTH, GROUND_Y);
+
+  const shift = state.distancePx * 0.42;
+  const baySpan = 580;
+  const bayStart = Math.floor(shift / baySpan) - 1;
+  for (let b = bayStart; b <= bayStart + 4; b += 1) {
+    const bx = b * baySpan - shift;
+    // Warm sunlit cellar arch inset
+    ctx.fillStyle = PALETTE.plasterWarm;
+    ctx.strokeStyle = PALETTE.espresso;
+    ctx.lineWidth = 3;
+    ctx.fillRect(bx + 42, 46, 480, 290);
+    ctx.strokeRect(bx + 42, 46, 480, 290);
+
+    // Timber pantry shelves
+    for (const sy of [165, 265]) {
+      ctx.fillStyle = PALETTE.bark;
+      ctx.fillRect(bx + 54, sy, 456, 14);
+      ctx.strokeRect(bx + 54, sy, 456, 14);
+    }
+    // Preserve crocks, cider jugs & copper bowls on shelves
+    const crockColors = [PALETTE.cranberry, PALETTE.goldAmber, PALETTE.sage, PALETTE.burntOrange];
+    for (let c = 0; c < 4; c += 1) {
+      const cx = bx + 92 + c * 105;
+      ctx.fillStyle = crockColors[(c + b) & 3];
+      ctx.fillRect(cx, 118, 34, 47);
+      ctx.strokeRect(cx, 118, 34, 47);
+      ctx.fillStyle = PALETTE.cream;
+      ctx.beginPath();
+      ctx.arc(cx + 17, 240, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Timber pillar & sconce
+    ctx.fillStyle = PALETTE.espresso;
+    ctx.fillRect(bx + 8, 24, 28, GROUND_Y - 24);
+  }
+  ctx.fillStyle = PALETTE.bark;
+  ctx.fillRect(0, 354, CANVAS_WIDTH, 16);
+  ctx.fillStyle = PALETTE.espresso;
+  ctx.fillRect(0, 0, CANVAS_WIDTH, 28);
+}
+
+function drawKitchenBackdrop(ctx, state) {
+  // High-contrast lime plaster upper bay (#D9C096) + warm terracotta masonry hearth lower wall
+  const wall = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+  wall.addColorStop(0, '#5B3322');
+  wall.addColorStop(0.5, '#8A4D2E');
+  wall.addColorStop(1, '#612D1C');
   ctx.fillStyle = wall;
   ctx.fillRect(0, 0, CANVAS_WIDTH, GROUND_Y);
 
@@ -617,7 +605,7 @@ function drawKitchenBackdrop(ctx, state) {
   const baySpan = 640;
   const bayStart = Math.floor(wallShift / baySpan) - 1;
 
-  // Running-bond terracotta & soot-umber masonry dado (replaces generic checkerboard)
+  // Running-bond terracotta masonry dado
   const brickH = 26;
   const brickW = 68;
   const brickTop = 326;
@@ -628,7 +616,7 @@ function drawKitchenBackdrop(ctx, state) {
     for (let col = startCol; col <= startCol + 22; col += 1) {
       const px = col * brickW + rowOff - wallShift;
       const tone = Math.abs(col * 7 + row * 13) % 3;
-      ctx.fillStyle = tone === 0 ? '#7E3520' : tone === 1 ? '#6A2B1B' : '#904528';
+      ctx.fillStyle = tone === 0 ? '#913E25' : tone === 1 ? '#7B321E' : '#A6522F';
       ctx.fillRect(px + 2, py + 2, brickW - 4, brickH - 4);
     }
   }
@@ -638,33 +626,22 @@ function drawKitchenBackdrop(ctx, state) {
     ctx.fillRect(0, brickTop, CANVAS_WIDTH, GROUND_Y - brickTop);
   }
 
-  // Carved timber dado rail & dark wainscot panel strip
   ctx.fillStyle = PALETTE.bark;
   ctx.strokeStyle = PALETTE.espresso;
   ctx.lineWidth = 2.6;
   ctx.fillRect(0, 314, CANVAS_WIDTH, 14);
   ctx.strokeRect(0, 314, CANVAS_WIDTH, 14);
-  ctx.fillStyle = '#3A1F14';
+  ctx.fillStyle = '#4A2618';
   ctx.fillRect(0, 480, CANVAS_WIDTH, GROUND_Y - 480);
 
   for (let b = bayStart; b <= bayStart + 3; b += 1) {
     const bx = b * baySpan - wallShift;
-
-    // Tudor timber framing post & diagonal braces
     ctx.fillStyle = PALETTE.espresso;
     ctx.fillRect(bx + 12, 24, 22, 290);
     ctx.fillRect(bx + 492, 24, 22, 290);
-    ctx.strokeStyle = PALETTE.espresso;
-    ctx.lineWidth = 12;
-    ctx.beginPath();
-    ctx.moveTo(bx + 24, 72);
-    ctx.lineTo(bx + 68, 28);
-    ctx.moveTo(bx + 502, 72);
-    ctx.lineTo(bx + 458, 28);
-    ctx.stroke();
 
-    // Warm aged lime-plaster upper bay inset behind window & shelves
-    ctx.fillStyle = '#B88D5B';
+    // Bright lime-plaster upper bay for crisp character contrast in thumbnails
+    ctx.fillStyle = PALETTE.plasterWarm;
     ctx.fillRect(bx + 48, 44, 434, 266);
     const paper = getPaperPattern(ctx);
     if (paper) {
@@ -675,7 +652,7 @@ function drawKitchenBackdrop(ctx, state) {
     ctx.lineWidth = 3;
     ctx.strokeRect(bx + 48, 44, 434, 266);
 
-    // Arched dusk window with barn silhouette & parted cloth curtains
+    // Arched dusk window
     ctx.save();
     ctx.fillStyle = PALETTE.espresso;
     ctx.beginPath();
@@ -699,28 +676,6 @@ function drawKitchenBackdrop(ctx, state) {
     ctx.closePath();
     ctx.fill();
 
-    // Outside barn silhouette & dusk light beam
-    ctx.fillStyle = '#331A14';
-    ctx.beginPath();
-    ctx.moveTo(bx + 86, 258);
-    ctx.lineTo(bx + 86, 214);
-    ctx.lineTo(bx + 142, 186);
-    ctx.lineTo(bx + 184, 206);
-    ctx.lineTo(bx + 210, 214);
-    ctx.lineTo(bx + 210, 258);
-    ctx.closePath();
-    ctx.fill();
-
-    // Wood mullions & draped crimson curtain folds
-    ctx.strokeStyle = PALETTE.espresso;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(bx + 148, 86);
-    ctx.lineTo(bx + 148, 258);
-    ctx.moveTo(bx + 86, 174);
-    ctx.lineTo(bx + 210, 174);
-    ctx.stroke();
-
     ctx.fillStyle = PALETTE.cranberry;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -732,108 +687,63 @@ function drawKitchenBackdrop(ctx, state) {
     ctx.stroke();
     ctx.restore();
 
-    // Varied wrought-iron kitchen rack (pot, long-handled skillet, ladle, dried herbs)
+    // Hanging copper kettle, iron skillet & herb bundle with forged iron suspension hooks
     ctx.fillStyle = PALETTE.espresso;
     ctx.fillRect(bx + 258, 72, 206, 8);
-    // Hammered copper kettle pot with domed lid & side brass ears
     ctx.strokeStyle = PALETTE.espresso;
     ctx.lineWidth = 2.8;
     ctx.beginPath();
     ctx.moveTo(bx + 292, 80);
     ctx.lineTo(bx + 292, 114);
+    ctx.moveTo(bx + 360, 80);
+    ctx.lineTo(bx + 360, 125);
     ctx.stroke();
     ctx.fillStyle = '#C9652B';
     ctx.beginPath();
-    ctx.moveTo(bx + 273, 120);
-    ctx.lineTo(bx + 311, 120);
-    ctx.quadraticCurveTo(bx + 314, 152, bx + 292, 154);
-    ctx.quadraticCurveTo(bx + 270, 152, bx + 273, 120);
-    ctx.closePath();
+    ctx.arc(bx + 292, 134, 20, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = PALETTE.goldAmber;
-    ctx.beginPath();
-    ctx.arc(bx + 292, 120, 18, Math.PI, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    // Swinging iron skillet
-    const sway = Math.sin(state.time * 2 + b) * 0.05;
-    ctx.save();
-    ctx.translate(bx + 360, 80);
-    ctx.rotate(sway);
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, 48);
     ctx.stroke();
     ctx.fillStyle = PALETTE.steelDark;
     ctx.beginPath();
-    ctx.arc(0, 68, 20, 0, Math.PI * 2);
+    ctx.arc(bx + 360, 144, 19, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = 'rgba(244, 230, 196, 0.28)';
-    ctx.beginPath();
-    ctx.arc(-5, 62, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    // Tied dried herb & rosemary sprig bundle
     ctx.fillStyle = PALETTE.sage;
     ctx.beginPath();
     ctx.moveTo(bx + 422, 82);
     ctx.quadraticCurveTo(bx + 404, 114, bx + 410, 138);
-    ctx.lineTo(bx + 422, 130);
     ctx.lineTo(bx + 434, 140);
     ctx.quadraticCurveTo(bx + 440, 114, bx + 422, 82);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = PALETTE.cream;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(bx + 416, 94);
-    ctx.lineTo(bx + 428, 94);
-    ctx.stroke();
 
-    // Oak spice shelf with stoneware crocks & tallow candle
-    ctx.fillStyle = PALETTE.bark;
-    ctx.fillRect(bx + 254, 214, 212, 14);
-    ctx.strokeRect(bx + 254, 214, 212, 14);
-    const crockCols = [PALETTE.cream, PALETTE.burntOrange, PALETTE.moss];
-    for (let c = 0; c < 3; c += 1) {
-      const jx = bx + 274 + c * 52;
-      ctx.fillStyle = crockCols[c];
-      ctx.fillRect(jx, 174 + (c % 2) * 8, 26, 40 - (c % 2) * 8);
-      ctx.strokeRect(jx, 174 + (c % 2) * 8, 26, 40 - (c % 2) * 8);
-    }
-
-    // Chimney masonry hood with glowing tallow sconce lantern
-    ctx.fillStyle = '#732F1C';
+    // Chimney masonry sconce lantern
+    ctx.fillStyle = '#7C331E';
     ctx.fillRect(bx + 514, 24, 114, 290);
     ctx.strokeRect(bx + 514, 24, 114, 290);
     const lx = bx + 571;
-    const lGlow = ctx.createRadialGradient(lx, 134, 6, lx, 134, 116);
-    lGlow.addColorStop(0, 'rgba(255, 224, 128, 0.65)');
+    const lGlow = ctx.createRadialGradient(lx, 134, 6, lx, 134, 120);
+    lGlow.addColorStop(0, 'rgba(255, 224, 128, 0.7)');
     lGlow.addColorStop(1, 'rgba(255, 140, 40, 0)');
     ctx.fillStyle = lGlow;
-    ctx.fillRect(lx - 116, 18, 232, 232);
+    ctx.fillRect(lx - 120, 14, 240, 240);
     ctx.fillStyle = PALETTE.goldAmber;
     ctx.fillRect(lx - 11, 120, 22, 28);
     ctx.strokeRect(lx - 11, 120, 22, 28);
   }
-
-  // Heavy charred ceiling timber beam
   ctx.fillStyle = PALETTE.espresso;
   ctx.fillRect(0, 0, CANVAS_WIDTH, 28);
 }
 
 function drawGround(ctx, state) {
-  const isKitchen = state.zoneId === 2;
+  const isIndoor = state.zoneId >= 2;
   const shift = state.distancePx;
 
-  if (isKitchen) {
+  if (isIndoor) {
     const floorGrad = ctx.createLinearGradient(0, GROUND_Y, 0, CANVAS_HEIGHT);
-    floorGrad.addColorStop(0, '#8E532B');
-    floorGrad.addColorStop(0.3, '#693B1D');
+    floorGrad.addColorStop(0, state.zoneId === 4 ? '#9A5B2F' : '#854D28');
+    floorGrad.addColorStop(0.32, '#6A3B1E');
     floorGrad.addColorStop(1, '#3D2011');
     ctx.fillStyle = floorGrad;
     ctx.fillRect(0, GROUND_Y, CANVAS_WIDTH, CANVAS_HEIGHT - GROUND_Y);
@@ -857,25 +767,21 @@ function drawGround(ctx, state) {
       ctx.stroke();
       ctx.fillStyle = PALETTE.espresso;
       ctx.fillRect(px + 12, GROUND_Y + 12, 4, 4);
-      ctx.fillRect(px - 8, GROUND_Y + 48, 4, 4);
     }
     return;
   }
 
-  // Hand-carved farm earth & grass verge with pebbles and fallen leaves
   const groundGrad = ctx.createLinearGradient(0, GROUND_Y, 0, CANVAS_HEIGHT);
   groundGrad.addColorStop(0, '#AE6C35');
   groundGrad.addColorStop(0.28, '#834B22');
   groundGrad.addColorStop(1, '#432413');
   ctx.fillStyle = groundGrad;
   ctx.fillRect(0, GROUND_Y, CANVAS_WIDTH, CANVAS_HEIGHT - GROUND_Y);
-
   const soilGrain = getHatchPattern(ctx, 'wood');
   if (soilGrain) {
     ctx.fillStyle = soilGrain;
     ctx.fillRect(0, GROUND_Y, CANVAS_WIDTH, CANVAS_HEIGHT - GROUND_Y);
   }
-
   ctx.fillStyle = state.zoneId === 1 ? '#705D24' : '#5E6C34';
   ctx.fillRect(0, GROUND_Y - 5, CANVAS_WIDTH, 12);
   ctx.strokeStyle = PALETTE.espresso;
@@ -884,24 +790,6 @@ function drawGround(ctx, state) {
   ctx.moveTo(0, GROUND_Y - 5);
   ctx.lineTo(CANVAS_WIDTH, GROUND_Y - 5);
   ctx.stroke();
-
-  const tuftStep = 98;
-  const startTuft = Math.floor(shift / tuftStep) - 1;
-  for (let i = startTuft; i <= startTuft + 15; i += 1) {
-    const tx = i * tuftStep - shift;
-    ctx.fillStyle = '#C68746';
-    ctx.beginPath();
-    ctx.ellipse(tx + 36, GROUND_Y + 30 + (i % 3) * 14, 13, 4.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = i % 2 === 0 ? PALETTE.burntOrange : PALETTE.goldAmber;
-    ctx.beginPath();
-    ctx.moveTo(tx + 66, GROUND_Y + 18 + (i % 2) * 10);
-    ctx.lineTo(tx + 74, GROUND_Y + 13 + (i % 2) * 10);
-    ctx.lineTo(tx + 82, GROUND_Y + 19 + (i % 2) * 10);
-    ctx.lineTo(tx + 74, GROUND_Y + 23 + (i % 2) * 10);
-    ctx.closePath();
-    ctx.fill();
-  }
 }
 
 export function drawCovers(ctx, state) {
@@ -915,7 +803,6 @@ export function drawCovers(ctx, state) {
     ctx.save();
     ctx.strokeStyle = PALETTE.espresso;
     ctx.lineWidth = 3;
-
     if (cv.kind === 'hay_cover') {
       ctx.fillStyle = PALETTE.goldAmber;
       ctx.beginPath();
@@ -925,16 +812,7 @@ export function drawCovers(ctx, state) {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      drawChiselStrokes(
-        ctx,
-        [
-          [sx + 16, GROUND_Y - 12, sx + 22, sy + 32, sx + 30, sy + 14],
-          [sx + 44, GROUND_Y - 10, sx + 48, sy + 28, sx + 54, sy + 10],
-          [sx + 70, GROUND_Y - 12, sx + 66, sy + 30, sx + 62, sy + 16],
-        ],
-        PALETTE.deepRust,
-        2.2,
-      );
+      drawChiselStrokes(ctx, [[sx + 20, GROUND_Y - 12, sx + 28, sy + 28, sx + 38, sy + 12], [sx + 56, GROUND_Y - 12, sx + 52, sy + 28, sx + 48, sy + 14]], PALETTE.deepRust, 2.2);
     } else if (cv.kind === 'vine_cover') {
       ctx.fillStyle = PALETTE.moss;
       ctx.beginPath();
@@ -945,14 +823,7 @@ export function drawCovers(ctx, state) {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      drawChiselStrokes(
-        ctx,
-        [[sx + 24, sy + 34, sx + 48, sy + 14, sx + 72, sy + 32]],
-        PALETTE.sage,
-        3,
-      );
     } else {
-      // Coopered flour barrel & pantry sack
       ctx.fillStyle = PALETTE.cedar;
       ctx.fillRect(sx + 6, sy + 12, cv.width - 12, cv.height - 12);
       ctx.strokeRect(sx + 6, sy + 12, cv.width - 12, cv.height - 12);
@@ -985,7 +856,7 @@ function drawCarvingKnife(ctx, x, y, width, height, angle, time) {
   ctx.save();
   ctx.translate(x + width * 0.5, y + height * 0.5);
   ctx.rotate(angle);
-  ctx.scale(1.34, 1.34);
+  ctx.scale(1.48, 1.48);
 
   // Walnut handle with brass rivets
   ctx.fillStyle = PALETTE.bark;
@@ -994,56 +865,82 @@ function drawCarvingKnife(ctx, x, y, width, height, angle, time) {
   ctx.fillRect(12, -8, 30, 16);
   ctx.strokeRect(12, -8, 30, 16);
 
-  // Brass bolster & 3 rivets
   ctx.fillStyle = PALETTE.goldAmber;
   ctx.fillRect(9, -9, 5, 18);
-  ctx.beginPath();
-  ctx.arc(19, 0, 2.2, 0, Math.PI * 2);
-  ctx.arc(28, 0, 2.2, 0, Math.PI * 2);
-  ctx.arc(37, 0, 2.2, 0, Math.PI * 2);
-  ctx.fill();
 
-  // Hand-forged sweeping carving blade pointing left
-  ctx.fillStyle = PALETTE.steelLight;
+  // Gleaming forged carving blade pointing left with bright steel rim
   ctx.beginPath();
   ctx.moveTo(12, -10);
-  ctx.lineTo(-48, -5);
-  ctx.quadraticCurveTo(-58, 3, -34, 13);
+  ctx.lineTo(-50, -5);
+  ctx.quadraticCurveTo(-60, 3, -34, 14);
   ctx.lineTo(12, 10);
   ctx.closePath();
+  ctx.strokeStyle = PALETTE.wheat;
+  ctx.lineWidth = 4.6;
+  ctx.stroke();
+  ctx.fillStyle = PALETTE.steelGleam;
   ctx.fill();
+  ctx.strokeStyle = PALETTE.espresso;
+  ctx.lineWidth = 2.6;
   ctx.stroke();
 
-  // Etched spine shadow & bright razor bevel
   ctx.fillStyle = PALETTE.steelMid;
   ctx.beginPath();
   ctx.moveTo(11, 4);
   ctx.lineTo(-37, 7);
-  ctx.lineTo(-34, 11);
+  ctx.lineTo(-34, 12);
   ctx.lineTo(11, 9);
   ctx.closePath();
   ctx.fill();
 
-  // Forged steel chisel grain + glint
-  const glintAlpha = 0.68 + 0.32 * Math.sin(time * 10);
-  ctx.fillStyle = `rgba(255, 250, 232, ${glintAlpha.toFixed(2)})`;
+  const glintAlpha = 0.72 + 0.28 * Math.sin(time * 10);
+  ctx.fillStyle = `rgba(255, 255, 245, ${glintAlpha.toFixed(2)})`;
   ctx.beginPath();
-  ctx.moveTo(-29, -6);
-  ctx.lineTo(-10, -8);
+  ctx.moveTo(-32, -7);
+  ctx.lineTo(-8, -8);
   ctx.lineTo(-19, 3);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
 }
 
+function drawRollingRound(ctx, sx, sy, w, h, rot, outerCol, innerCol, stem = false) {
+  const cx = sx + w * 0.5;
+  const cy = sy + h * 0.52;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.fillStyle = outerCol;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, w * 0.5, h * 0.45, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = innerCol;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, w * 0.28, h * 0.44, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  if (stem) {
+    ctx.fillStyle = PALETTE.sage;
+    ctx.fillRect(-4, -h * 0.54, 8, 12);
+    ctx.strokeRect(-4, -h * 0.54, 8, 12);
+  }
+  ctx.restore();
+}
+
 export function drawHazards(ctx, state) {
+  let incomingFlyY = null;
+
   for (let i = 0; i < state.hazards.length; i += 1) {
     const hz = state.hazards[i];
     const sx = hz.x - state.distancePx;
+    if (hz.kind === 'knife_fly' && sx >= CANVAS_WIDTH - 40 && sx <= CANVAS_WIDTH + 440) {
+      incomingFlyY = GROUND_Y - hz.yBottomOffset - hz.height * 0.5;
+    }
     if (sx > CANVAS_WIDTH + 160 || sx + hz.width < -180) continue;
 
     let sy = GROUND_Y - hz.yBottomOffset - hz.height;
-    if (hz.kind === 'knife_swing') {
+    if (hz.kind === 'knife_swing' || hz.kind === 'grain_sack') {
       sy += Math.sin(state.time * 4.2 + hz.phase) * 18 * 0.35;
     }
 
@@ -1060,70 +957,27 @@ export function drawHazards(ctx, state) {
       ctx.fillStyle = PALETTE.cranberry;
       ctx.fillRect(sx + 16, sy, 6, hz.height);
       ctx.fillRect(sx + hz.width - 22, sy, 6, hz.height);
-      // Protruding straw tufts
-      ctx.strokeStyle = PALETTE.wheat;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(sx - 5, sy + 14);
-      ctx.lineTo(sx + 4, sy + 18);
-      ctx.moveTo(sx + hz.width + 5, sy + 20);
-      ctx.lineTo(sx + hz.width - 4, sy + 24);
-      ctx.stroke();
-    } else if (hz.kind === 'fence_bar' || hz.kind === 'scarecrow_arm') {
+    } else if (hz.kind === 'fence_bar' || hz.kind === 'scarecrow_arm' || hz.kind === 'timber_beam' || hz.kind === 'spice_rack') {
       ctx.fillStyle = PALETTE.bark;
       ctx.fillRect(sx + hz.width - 14, sy, 12, hz.height + hz.yBottomOffset);
       ctx.strokeRect(sx + hz.width - 14, sy, 12, hz.height + hz.yBottomOffset);
-      ctx.fillStyle = PALETTE.cedar;
+      ctx.fillStyle = hz.kind === 'timber_beam' ? PALETTE.cedar : PALETTE.cinnamon;
       ctx.fillRect(sx, sy + 8, hz.width, 22);
       ctx.strokeRect(sx, sy + 8, hz.width, 22);
       if (hz.kind === 'scarecrow_arm') {
         ctx.fillStyle = PALETTE.scarfCrimson;
-        ctx.beginPath();
-        ctx.moveTo(sx + 18, sy + 30);
-        ctx.lineTo(sx + 8, sy + 54);
-        ctx.lineTo(sx + 30, sy + 46);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillRect(sx + 12, sy + 30, 18, 22);
+        ctx.strokeRect(sx + 12, sy + 30, 18, 22);
+      } else if (hz.kind === 'spice_rack') {
+        ctx.fillStyle = PALETTE.sage;
+        ctx.fillRect(sx + 14, sy + 30, 14, 16);
+        ctx.fillStyle = PALETTE.goldAmber;
+        ctx.fillRect(sx + 46, sy + 30, 14, 16);
       }
-    } else if (hz.kind === 'barrel') {
-      const cx = sx + hz.width * 0.5;
-      const cy = sy + hz.height * 0.5;
-      ctx.translate(cx, cy);
-      ctx.rotate(-state.time * 4.5);
-      ctx.fillStyle = PALETTE.cedar;
-      ctx.beginPath();
-      ctx.arc(0, 0, hz.width * 0.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = PALETTE.steelDark;
-      ctx.lineWidth = 4.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, hz.width * 0.34, 0, Math.PI * 2);
-      ctx.stroke();
+    } else if (hz.kind === 'barrel' || hz.kind === 'cider_keg') {
+      drawRollingRound(ctx, sx, sy, hz.width, hz.height, -state.time * 4.5, hz.kind === 'cider_keg' ? PALETTE.ochre : PALETTE.cedar, PALETTE.steelDark);
     } else if (hz.kind === 'giant_pumpkin' || hz.kind === 'rolling_pumpkin') {
-      const cx = sx + hz.width * 0.5;
-      const cy = sy + hz.height * 0.54;
-      ctx.translate(cx, cy);
-      if (hz.kind === 'rolling_pumpkin') ctx.rotate(-state.time * 5.2);
-      ctx.fillStyle = PALETTE.burntOrange;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, hz.width * 0.5, hz.height * 0.44, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = PALETTE.pumpkin;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, hz.width * 0.28, hz.height * 0.43, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = PALETTE.sage;
-      ctx.beginPath();
-      ctx.moveTo(-4, -hz.height * 0.4);
-      ctx.quadraticCurveTo(-2, -hz.height * 0.58, 7, -hz.height * 0.56);
-      ctx.lineTo(4, -hz.height * 0.4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      drawRollingRound(ctx, sx, sy, hz.width, hz.height, hz.kind === 'rolling_pumpkin' ? -state.time * 5.2 : 0, PALETTE.burntOrange, PALETTE.pumpkin, true);
     } else if (hz.kind === 'cart') {
       ctx.fillStyle = PALETTE.cedar;
       ctx.fillRect(sx + 6, sy + 8, hz.width - 14, hz.height - 22);
@@ -1140,65 +994,111 @@ export function drawHazards(ctx, state) {
       ctx.arc(sx + hz.width - 26, GROUND_Y - 14, 15, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+    } else if (hz.kind === 'pitchfork_hurdle') {
+      ctx.fillStyle = PALETTE.cedar;
+      ctx.fillRect(sx + 8, sy + 24, hz.width - 16, hz.height - 24);
+      ctx.strokeRect(sx + 8, sy + 24, hz.width - 16, hz.height - 24);
+      ctx.strokeStyle = PALETTE.steelGleam;
+      ctx.lineWidth = 4;
+      for (const tx of [sx + 20, sx + 35, sx + 50]) {
+        ctx.beginPath();
+        ctx.moveTo(tx, sy + 24);
+        ctx.lineTo(tx, sy);
+        ctx.stroke();
+      }
+    } else if (hz.kind === 'grain_sack') {
+      const cx = sx + hz.width * 0.5;
+      ctx.strokeStyle = PALETTE.espresso;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, 0);
+      ctx.lineTo(cx, sy + 8);
+      ctx.stroke();
+      ctx.fillStyle = PALETTE.linen;
+      ctx.beginPath();
+      ctx.ellipse(cx, sy + hz.height * 0.56, 30, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = PALETTE.cranberry;
+      ctx.fillRect(cx - 12, sy + 4, 24, 9);
+      ctx.strokeRect(cx - 12, sy + 4, 24, 9);
+    } else if (hz.kind === 'cauldron') {
+      ctx.fillStyle = PALETTE.steelDark;
+      ctx.beginPath();
+      ctx.ellipse(sx + hz.width * 0.5, sy + 40, 38, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = PALETTE.goldAmber;
+      ctx.fillRect(sx + 10, sy + 10, hz.width - 20, 10);
+      ctx.strokeRect(sx + 10, sy + 10, hz.width - 20, 10);
+    } else if (hz.kind === 'carving_block') {
+      ctx.fillStyle = PALETTE.wheat;
+      ctx.fillRect(sx + 4, sy, hz.width - 8, 26);
+      ctx.strokeRect(sx + 4, sy, hz.width - 8, 26);
+      ctx.fillStyle = PALETTE.cedar;
+      ctx.fillRect(sx + 10, sy + 26, 16, hz.height - 26);
+      ctx.fillRect(sx + hz.width - 26, sy + 26, 16, hz.height - 26);
+      ctx.strokeRect(sx + 10, sy + 26, 16, hz.height - 26);
+      ctx.strokeRect(sx + hz.width - 26, sy + 26, 16, hz.height - 26);
     } else if (hz.kind === 'oven') {
-      // Roaring Arched Masonry Brick Hearth Oven
-      const glow = ctx.createRadialGradient(sx + hz.width * 0.5, sy + 64, 12, sx + hz.width * 0.5, sy + 64, 132);
-      glow.addColorStop(0, 'rgba(255, 118, 36, 0.56)');
+      // Roaring Arched Masonry Brick Hearth Oven with warm glow rim
+      const glow = ctx.createRadialGradient(sx + hz.width * 0.5, sy + 56, 12, sx + hz.width * 0.5, sy + 56, 136);
+      glow.addColorStop(0, 'rgba(255, 136, 48, 0.65)');
       glow.addColorStop(1, 'rgba(255, 100, 30, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(sx - 56, sy - 44, hz.width + 112, hz.height + 76);
 
-      // Brick oven masonry frame & stovepipe collar
-      ctx.fillStyle = '#85341F';
+      ctx.strokeStyle = PALETTE.wheat;
+      ctx.lineWidth = 4.6;
+      ctx.strokeRect(sx, sy, hz.width, hz.height);
+
+      ctx.fillStyle = '#913821';
+      ctx.strokeStyle = PALETTE.espresso;
+      ctx.lineWidth = 3;
       ctx.fillRect(sx, sy, hz.width, hz.height);
       ctx.strokeRect(sx, sy, hz.width, hz.height);
 
-      // Cast-iron rim & stove top lip
       ctx.fillStyle = '#332521';
       ctx.fillRect(sx - 4, sy - 8, hz.width + 8, 16);
       ctx.strokeRect(sx - 4, sy - 8, hz.width + 8, 16);
 
-      // Arched brick firebox opening
       ctx.fillStyle = '#220E08';
       ctx.beginPath();
-      ctx.moveTo(sx + 14, sy + 86);
-      ctx.lineTo(sx + 14, sy + 44);
-      ctx.arc(sx + hz.width * 0.5, sy + 44, hz.width * 0.5 - 14, Math.PI, 0);
-      ctx.lineTo(sx + hz.width - 14, sy + 86);
+      ctx.moveTo(sx + 14, sy + 80);
+      ctx.lineTo(sx + 14, sy + 40);
+      ctx.arc(sx + hz.width * 0.5, sy + 40, hz.width * 0.5 - 14, Math.PI, 0);
+      ctx.lineTo(sx + hz.width - 14, sy + 80);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Sculpted roaring woodcut flames
       const flicker = Math.sin(state.time * 18 + hz.phase) * 5;
       ctx.fillStyle = PALETTE.hearthEmber;
       ctx.beginPath();
-      ctx.moveTo(sx + 20, sy + 84);
-      ctx.quadraticCurveTo(sx + 34, sy + 30 + flicker, sx + 48, sy + 70);
-      ctx.quadraticCurveTo(sx + 58, sy + 20 - flicker, sx + 72, sy + 70);
-      ctx.quadraticCurveTo(sx + 84, sy + 34 + flicker, sx + hz.width - 20, sy + 84);
+      ctx.moveTo(sx + 20, sy + 78);
+      ctx.quadraticCurveTo(sx + 34, sy + 24 + flicker, sx + 48, sy + 64);
+      ctx.quadraticCurveTo(sx + 58, sy + 14 - flicker, sx + 72, sy + 64);
+      ctx.quadraticCurveTo(sx + 84, sy + 28 + flicker, sx + hz.width - 20, sy + 78);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = PALETTE.goldAmber;
       ctx.beginPath();
-      ctx.moveTo(sx + 28, sy + 84);
-      ctx.quadraticCurveTo(sx + 44, sy + 46 - flicker * 0.6, sx + 56, sy + 74);
-      ctx.quadraticCurveTo(sx + 68, sy + 42 + flicker * 0.6, sx + hz.width - 28, sy + 84);
+      ctx.moveTo(sx + 28, sy + 78);
+      ctx.quadraticCurveTo(sx + 44, sy + 40 - flicker * 0.6, sx + 56, sy + 68);
+      ctx.quadraticCurveTo(sx + 68, sy + 36 + flicker * 0.6, sx + hz.width - 28, sy + 78);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = PALETTE.cream;
       ctx.beginPath();
-      ctx.ellipse(sx + hz.width * 0.5, sy + 78, 12, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx + hz.width * 0.5, sy + 72, 13, 7, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Iron grate ledge
       ctx.fillStyle = '#473832';
-      ctx.fillRect(sx + 10, sy + 86, hz.width - 20, 12);
-      ctx.strokeRect(sx + 10, sy + 86, hz.width - 20, 12);
+      ctx.fillRect(sx + 10, sy + 78, hz.width - 20, 12);
+      ctx.strokeRect(sx + 10, sy + 78, hz.width - 20, 12);
     } else if (hz.kind === 'knife_swing') {
-      // Forged iron chain links & wood bracket
       const cx = sx + hz.width * 0.5;
       ctx.strokeStyle = PALETTE.espresso;
       ctx.lineWidth = 4;
@@ -1213,13 +1113,13 @@ export function drawHazards(ctx, state) {
       const tilt = Math.sin(state.time * 4.2 + hz.phase) * 0.24;
       drawCarvingKnife(ctx, sx, sy + 12, hz.width, hz.height - 16, tilt, state.time);
     } else if (hz.kind === 'knife_fly') {
-      ctx.strokeStyle = 'rgba(244, 230, 196, 0.78)';
-      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = PALETTE.scarfCrimson;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.moveTo(sx + hz.width + 6, sy + 8);
-      ctx.lineTo(sx + hz.width + 46, sy + 8);
-      ctx.moveTo(sx + hz.width + 12, sy + 18);
-      ctx.lineTo(sx + hz.width + 60, sy + 18);
+      ctx.lineTo(sx + hz.width + 58, sy + 8);
+      ctx.moveTo(sx + hz.width + 12, sy + 20);
+      ctx.lineTo(sx + hz.width + 72, sy + 20);
       ctx.stroke();
       drawCarvingKnife(ctx, sx, sy, hz.width, hz.height, 0, state.time);
     } else if (hz.kind === 'roast_pan') {
@@ -1229,17 +1129,30 @@ export function drawHazards(ctx, state) {
       ctx.fillStyle = PALETTE.goldAmber;
       ctx.fillRect(sx - 4, sy + 18, 12, 8);
       ctx.fillRect(sx + hz.width - 8, sy + 18, 12, 8);
-      ctx.strokeStyle = 'rgba(244, 230, 196, 0.72)';
-      ctx.lineWidth = 2.4;
-      for (let s = 0; s < 3; s += 1) {
-        const ox = sx + 20 + s * 22;
-        const wave = Math.sin(state.time * 5 + s) * 5;
-        ctx.beginPath();
-        ctx.moveTo(ox, sy + 8);
-        ctx.quadraticCurveTo(ox + wave, sy - 8, ox - wave * 0.5, sy - 22);
-        ctx.stroke();
-      }
     }
+    ctx.restore();
+  }
+
+  // Right-edge incoming flying knife danger telegraph
+  if (incomingFlyY !== null && state.screen === 'play') {
+    ctx.save();
+    const wx = CANVAS_WIDTH - 46;
+    const wy = incomingFlyY;
+    ctx.fillStyle = PALETTE.cranberry;
+    ctx.strokeStyle = PALETTE.wheat;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(wx - 22, wy);
+    ctx.lineTo(wx + 12, wy - 20);
+    ctx.lineTo(wx + 12, wy + 20);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+    ctx.fillStyle = PALETTE.cream;
+    ctx.font = 'bold 20px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('!', wx + 2, wy + 1);
     ctx.restore();
   }
 }
@@ -1257,15 +1170,11 @@ export function drawItems(ctx, state) {
     ctx.translate(sx + it.width * 0.5, sy + it.height * 0.5);
     ctx.strokeStyle = PALETTE.espresso;
     ctx.lineWidth = 2.4;
-
     if (it.kind === 'pumpkin') {
       ctx.fillStyle = PALETTE.pumpkin;
       ctx.beginPath();
       ctx.ellipse(0, 2, 13, 11, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 6, 11, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.fillStyle = PALETTE.sage;
       ctx.fillRect(-3, -12, 6, 7);
@@ -1291,9 +1200,8 @@ export function drawEscapeGate(ctx, state) {
   if (gateX > CANVAS_WIDTH + 220 || gateX < -240) return;
 
   ctx.save();
-  // Golden sunlight beam spilling across the dark kitchen floor
   const spill = ctx.createLinearGradient(gateX, GROUND_Y, gateX - 180, GROUND_Y + 90);
-  spill.addColorStop(0, 'rgba(252, 229, 172, 0.46)');
+  spill.addColorStop(0, 'rgba(252, 229, 172, 0.52)');
   spill.addColorStop(1, 'rgba(252, 229, 172, 0)');
   ctx.fillStyle = spill;
   ctx.beginPath();
@@ -1304,7 +1212,6 @@ export function drawEscapeGate(ctx, state) {
   ctx.closePath();
   ctx.fill();
 
-  // Open timber doorway into golden autumn woods
   ctx.fillStyle = PALETTE.espresso;
   ctx.fillRect(gateX, GROUND_Y - 230, 146, 230);
   const woods = ctx.createLinearGradient(0, GROUND_Y - 220, 0, GROUND_Y);
@@ -1323,7 +1230,6 @@ export function drawEscapeGate(ctx, state) {
   ctx.lineTo(gateX + 128, GROUND_Y);
   ctx.fill();
 
-  // Carved woodcut "WOODS EXIT" signboard over lintel
   ctx.fillStyle = PALETTE.cranberry;
   ctx.strokeStyle = PALETTE.espresso;
   ctx.lineWidth = 3;
@@ -1346,18 +1252,9 @@ export function drawForegroundSilhouettes(ctx, state) {
   ctx.save();
   for (let i = start; i <= start + 5; i += 1) {
     const fx = i * step - fgShift;
-    if (state.zoneId === 2) {
-      // Foreground cast-iron kettle & stoneware jug silhouettes along bottom edge
+    if (state.zoneId >= 2) {
       ctx.fillStyle = PALETTE.espresso;
-      ctx.fillRect(fx + 190, CANVAS_HEIGHT - 34, 108, 36);
-      ctx.strokeStyle = 'rgba(244, 188, 74, 0.25)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(fx + 194, CANVAS_HEIGHT - 30);
-      ctx.lineTo(fx + 294, CANVAS_HEIGHT - 30);
-      ctx.stroke();
-
-      ctx.fillStyle = PALETTE.espresso;
+      ctx.fillRect(fx + 190, CANVAS_HEIGHT - 30, 108, 32);
       ctx.beginPath();
       ctx.arc(fx + 390, CANVAS_HEIGHT - 12, 22, Math.PI, 0);
       ctx.lineTo(fx + 412, CANVAS_HEIGHT);
@@ -1365,28 +1262,20 @@ export function drawForegroundSilhouettes(ctx, state) {
       ctx.closePath();
       ctx.fill();
     } else {
-      // Woodblock bottom-edge fence post, wild wheat grass blades, and ribbed silhouette pumpkin
       ctx.fillStyle = PALETTE.espresso;
-      ctx.fillRect(fx + 28, CANVAS_HEIGHT - 66, 20, 66);
-      ctx.fillRect(fx + 18, CANVAS_HEIGHT - 66, 40, 8);
-      drawChiselStrokes(ctx, [[fx + 34, CANVAS_HEIGHT - 54, fx + 34, CANVAS_HEIGHT - 32, fx + 34, CANVAS_HEIGHT - 10]], 'rgba(244, 188, 74, 0.22)', 1.8);
-
-      ctx.fillStyle = PALETTE.espresso;
+      ctx.fillRect(fx + 28, CANVAS_HEIGHT - 60, 20, 60);
+      ctx.fillRect(fx + 18, CANVAS_HEIGHT - 60, 40, 8);
       for (let g = 0; g < 5; g += 1) {
         const gx = fx + 148 + g * 14;
         ctx.beginPath();
         ctx.moveTo(gx, CANVAS_HEIGHT);
-        ctx.quadraticCurveTo(gx - 8, CANVAS_HEIGHT - 40 - (g % 2) * 14, gx + 4, CANVAS_HEIGHT - 56 - (g % 3) * 10);
-        ctx.quadraticCurveTo(gx + 10, CANVAS_HEIGHT - 22, gx + 12, CANVAS_HEIGHT);
+        ctx.quadraticCurveTo(gx - 8, CANVAS_HEIGHT - 36 - (g % 2) * 14, gx + 4, CANVAS_HEIGHT - 50 - (g % 3) * 10);
+        ctx.quadraticCurveTo(gx + 10, CANVAS_HEIGHT - 20, gx + 12, CANVAS_HEIGHT);
         ctx.fill();
       }
-
-      ctx.fillStyle = PALETTE.espresso;
       ctx.beginPath();
       ctx.ellipse(fx + 320, CANVAS_HEIGHT - 8, 34, 24, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillRect(fx + 316, CANVAS_HEIGHT - 38, 8, 12);
-      drawChiselStrokes(ctx, [[fx + 306, CANVAS_HEIGHT - 24, fx + 320, CANVAS_HEIGHT - 28, fx + 334, CANVAS_HEIGHT - 22]], 'rgba(244, 188, 74, 0.24)', 1.8);
     }
   }
   ctx.restore();
@@ -1394,14 +1283,14 @@ export function drawForegroundSilhouettes(ctx, state) {
 
 export function drawParticlesAndLeaves(ctx, state) {
   ctx.save();
-  const isKitchen = state.zoneId === 2;
+  const isKitchen = state.zoneId === 4;
   const leafPalette = [PALETTE.burntOrange, PALETTE.goldAmber, PALETTE.scarfCrimson];
   for (let i = 0; i < state.ambientLeaves.length; i += 1) {
     const leaf = state.ambientLeaves[i];
     ctx.save();
     ctx.translate(leaf.x, leaf.y);
     if (isKitchen) {
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 118, 42, 0.78)' : 'rgba(252, 229, 172, 0.5)';
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 118, 42, 0.8)' : 'rgba(252, 229, 172, 0.55)';
       ctx.beginPath();
       ctx.arc(0, 0, i % 2 === 0 ? 3.5 : 2.5, 0, Math.PI * 2);
       ctx.fill();
@@ -1425,9 +1314,8 @@ export function drawParticlesAndLeaves(ctx, state) {
 
   for (let i = 0; i < state.particles.length; i += 1) {
     const p = state.particles[i];
-    const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
     ctx.save();
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
     ctx.translate(p.x, p.y);
     ctx.rotate(p.rot);
     if (p.kind === 'feather') {
@@ -1457,9 +1345,8 @@ export function drawParticlesAndLeaves(ctx, state) {
 
   for (let i = 0; i < state.popups.length; i += 1) {
     const pop = state.popups[i];
-    const alpha = Math.max(0, Math.min(1, pop.life / pop.maxLife));
     ctx.save();
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / pop.maxLife));
     ctx.font = 'bold 20px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.lineWidth = 4.5;
@@ -1473,11 +1360,11 @@ export function drawParticlesAndLeaves(ctx, state) {
 }
 
 export function drawSceneBackground(ctx, state) {
-  if (state.zoneId === 2) {
-    drawKitchenBackdrop(ctx, state);
-  } else {
-    drawOutdoorBackdrop(ctx, state, state.zoneId === 1);
-  }
+  if (state.zoneId === 4) drawKitchenBackdrop(ctx, state);
+  else if (state.zoneId === 3) drawPantryBackdrop(ctx, state);
+  else if (state.zoneId === 2) drawBarnAlleyBackdrop(ctx, state);
+  else drawOutdoorBackdrop(ctx, state);
+
   drawGround(ctx, state);
   drawEscapeGate(ctx, state);
 

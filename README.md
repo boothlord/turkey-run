@@ -6,28 +6,32 @@
 
 "Dinner is at six. He's not on the menu."
 
-Turkey Run is an offline autumn storybook escape runner built in plain HTML5 Canvas and ES modules for [make.fun's turkey-run-game-01 bounty](https://make.fun/bounty/turkey-run-game-01). Dash from The Long Field through Pumpkin Row and escape out of The Kitchen past roaring hearth ovens and swinging or thrown carving knives while the farmer chases, searches behind cover, and lunges.
+Turkey Run is a woodblock-storybook offline escape game built in plain HTML5 Canvas and ES modules for [make.fun's turkey-run-game-01 bounty](https://make.fun/bounty/turkey-run-game-01). Run across five escalating zones — The Long Field, Pumpkin Row, Barn Alley, The Pantry, and The Kitchen — past roaring brick ovens and swinging or flying carving knives while dodging the farmer's search cone and thrown rope nets.
 
 ## Controls
 
 - `Space` / `ArrowUp` / `W` or click/tap: Jump and double-flap
-- `ArrowDown` / `S` or hold lower screen / right-click: Duck and fast-fall
-- `S` / `Shift` / `E` near cover: Hide inside haystacks, pumpkin vines, or flour barrels while the farmer searches (`?`)
+- `ArrowDown` / `S` or hold lower screen / right-click: Duck, fast-fall, and hide inside cover (`?`)
+- `Shift` / `D`: Feather Dash burst (widens gap and passes safely through thrown nets)
+- `E` / `F`: Drop Gobble Decoy to bait the farmer (`?!`)
 - `P` / `Escape`: Pause or resume
 - `M`: Toggle procedural WebAudio sound
+- `Mode: Standard / Roast Mode`: Toggle faster pace and 1.5x score multiplier on title/end screens
 
 ## Structure
 
-- `game/index.html`: Accessible canvas stage and native keyboard/pointer controls
-- `game/src/config.js`: Fixed timestep, autumn palette, and tuning constants
-- `game/src/zones.js`: Seeded deterministic route generator across three rising zones
-- `game/src/world.js`: Simulation state machine, physics, cover stealth, collisions, and popups
-- `game/src/parallax.js`: Multi-layer golden-hour farmyard, pumpkin patch, kitchen interior, hazards, and foreground art
-- `game/src/turkey.js`: Expressive turkey renderer with fanned tail, squash-and-stretch, and waving scarf
-- `game/src/chaser.js`: Active farmer AI renderer (`chasing`, `searching`, `spotted`, `lunging`)
-- `game/src/hud.js`: Carved-wood HUD planks, trail bar, title story card, and end screens
-- `game/src/audio.js`: Procedural WebAudio foley and chase rhythm
-- `game/src/input.js`: Unified keyboard and pointer handler
+- `game/index.html`: Accessible canvas stage, woodblock controls, and Standard / Roast Mode toggle
+- `game/src/config.js`: Fixed timestep, autumn woodblock palette, abilities, and mode constants
+- `game/src/printcraft.js`: Procedural paper grain, linocut hatching, carved signposts, and woodcut border
+- `game/src/zones.js`: Seeded deterministic route generator across five escalating zones (`2000 yd`)
+- `game/src/medals.js`: Run grading (`S`–`C` wax seal), challenge medals, and persistent best records
+- `game/src/world.js`: Simulation state machine, Feather Dash, Gobble Decoy, net projectiles, and collisions
+- `game/src/parallax.js`: Five-zone woodblock backdrops, hazards, knife telegraphs, and woods exit
+- `game/src/turkey.js`: Rim-lit woodcut turkey hero, fanned tail, scarf physics, and dash trails
+- `game/src/chaser.js`: Active farmer AI (`chasing`, `searching`, `baited`, `spotted`, `cornering`), lantern cone, decoys, and nets
+- `game/src/hud.js`: Carved signposts, ability plaques, 5-zone trail bar, wax seal, and medal ledger
+- `game/src/audio.js`: Procedural WebAudio foley and 5-zone adaptive chase tempo
+- `game/src/input.js`: Unified keyboard and pointer controller
 - `game/src/shots.js`: Deterministic autopilot staging for `?shot=title|farm|kitchen|escaped`
 
 ## Run it

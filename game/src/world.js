@@ -1,7 +1,8 @@
-// Deterministic fixed-timestep game simulation for Turkey Run.
+// Deterministic fixed-timestep game simulation with 5 zones, Feather Dash, Gobble Decoy, and Farmer net AI.
 import {
   CHASER_CFG,
   GROUND_Y,
+  MODES,
   PX_PER_YARD,
   ROUTE_YARDS,
   SCREEN_OVER,
@@ -10,29 +11,8 @@ import {
   SCREEN_TITLE,
   TURKEY_CFG,
 } from './config.js';
+import { computeRunMedals, evaluateRunGrade, loadRunRecords, saveRunRecords } from './medals.js';
 import { buildRoute, createRng, getZoneForYard } from './zones.js';
-
-const STORAGE_BEST_KEY = 'turkey_run_best_score_v1';
-
-function readBestScore() {
-  try {
-    if (typeof localStorage === 'undefined') return 0;
-    const raw = localStorage.getItem(STORAGE_BEST_KEY);
-    const n = Number(raw);
-    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function saveBestScore(value) {
-  try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(STORAGE_BEST_KEY, String(Math.floor(value)));
-  } catch {
-    // Ignore storage failures in restricted contexts.
-  }
-}
 
 function makeScarfNodes(anchorX, anchorY) {
   const nodes = [];
@@ -45,10 +25,11 @@ function makeScarfNodes(anchorX, anchorY) {
 export function createWorld(initialSeed = 1) {
   let rng = createRng(initialSeed);
   let route = buildRoute(initialSeed);
-  let savedBest = readBestScore();
+  let records = loadRunRecords();
 
   const state = {
     seed: initialSeed,
+    mode: 'standard',
     screen: SCREEN_TITLE,
     outcome: null,
     time: 0,
@@ -59,20 +40,34 @@ export function createWorld(initialSeed = 1) {
     zoneName: 'The Long Field',
     zoneBannerTimer: 0,
     score: 0,
-    bestScore: savedBest,
+    bestScore: records.bestScore,
+    bestTime: records.bestTime,
+    bestGrade: records.bestGrade,
+    combo: 0,
+    comboTimer: 0,
     cornCount: 0,
     pumpkinCount: 0,
     closeCalls: 0,
+    stealthSlips: 0,
+    decoyBaits: 0,
+    dashTimer: 0,
+    dashCooldown: 0,
+    decoyCooldown: 0,
     lives: TURKEY_CFG.maxLives,
     shakeTimer: 0,
     shakeMag: 0,
     feedbackText: '',
     feedbackTimer: 0,
+    gradeInfo: null,
+    medals: [],
+    newlyUnlockedMedals: [],
     turkey: null,
     chaser: null,
     hazards: route.hazards,
     covers: route.covers,
     items: route.items,
+    decoys: [],
+    projectiles: [],
     routeEndPx: route.routeEndPx,
     particles: [],
     popups: [],
@@ -119,8 +114,8 @@ export function createWorld(initialSeed = 1) {
     let adjustedY = y - 22;
     for (let i = 0; i < state.popups.length; i += 1) {
       const other = state.popups[i];
-      if (Math.abs(other.x - x) < 90 && Math.abs(other.y - adjustedY) < 26) {
-        adjustedY = other.y - 26;
+      if (Math.abs(other.x - x) < 156 && Math.abs(other.y - adjustedY) < 28) {
+        adjustedY = other.y - 28;
       }
     }
     state.popups.push({
@@ -134,10 +129,22 @@ export function createWorld(initialSeed = 1) {
     });
   }
 
-  function reset(nextSeed = state.seed, targetScreen = SCREEN_TITLE) {
+  function bumpCombo() {
+    state.combo = Math.min(3, state.combo + 1);
+    state.comboTimer = 4.2;
+  }
+
+  function comboMult() {
+    return state.combo >= 3 ? 2.0 : state.combo === 2 ? 1.5 : 1.0;
+  }
+
+  function reset(nextSeed = state.seed, targetScreen = SCREEN_TITLE, nextMode = state.mode) {
     state.seed = nextSeed;
+    state.mode = MODES[nextMode] ? nextMode : 'standard';
+    const modeCfg = MODES[state.mode];
     rng = createRng(nextSeed);
     route = buildRoute(nextSeed);
+    records = loadRunRecords();
     state.screen = targetScreen;
     state.outcome = null;
     state.time = 0;
@@ -148,18 +155,32 @@ export function createWorld(initialSeed = 1) {
     state.zoneName = 'The Long Field';
     state.zoneBannerTimer = targetScreen === SCREEN_PLAY ? 2.2 : 0;
     state.score = 0;
-    state.bestScore = savedBest;
+    state.bestScore = records.bestScore;
+    state.bestTime = records.bestTime;
+    state.bestGrade = records.bestGrade;
+    state.combo = 0;
+    state.comboTimer = 0;
     state.cornCount = 0;
     state.pumpkinCount = 0;
     state.closeCalls = 0;
+    state.stealthSlips = 0;
+    state.decoyBaits = 0;
+    state.dashTimer = 0;
+    state.dashCooldown = 0;
+    state.decoyCooldown = 0;
     state.lives = TURKEY_CFG.maxLives;
     state.shakeTimer = 0;
     state.shakeMag = 0;
     state.feedbackText = '';
     state.feedbackTimer = 0;
+    state.gradeInfo = null;
+    state.medals = [];
+    state.newlyUnlockedMedals = [];
     state.hazards = route.hazards;
     state.covers = route.covers;
     state.items = route.items;
+    state.decoys = [];
+    state.projectiles = [];
     state.routeEndPx = route.routeEndPx;
     state.particles = [];
     state.popups = [];
@@ -190,19 +211,25 @@ export function createWorld(initialSeed = 1) {
     };
 
     state.chaser = {
-      gap: CHASER_CFG.startGap,
+      gap: Math.round(CHASER_CFG.startGap * modeCfg.gapMult),
       mode: 'chasing',
       modeTimer: 0,
+      netCooldown: 2.0,
       stridePhase: 0,
-      alertSeen: false,
     };
 
     seedAmbientLeaves();
   }
 
   function startRun(nextSeed = state.seed) {
-    reset(nextSeed, SCREEN_PLAY);
+    reset(nextSeed, SCREEN_PLAY, state.mode);
     state.events.push('start');
+  }
+
+  function toggleMode() {
+    if (state.screen === SCREEN_PLAY || state.screen === SCREEN_PAUSED) return state.mode;
+    state.mode = state.mode === 'standard' ? 'roast' : 'standard';
+    return state.mode;
   }
 
   function togglePause() {
@@ -217,16 +244,16 @@ export function createWorld(initialSeed = 1) {
 
   function updateScarf(dt, forwardSpeed) {
     const tk = state.turkey;
-    const anchorX = tk.x + (tk.ducking ? 38 : 34);
-    const anchorY = tk.y + (tk.ducking ? 18 : 29);
+    const anchorX = tk.x + (tk.ducking ? 40 : 35);
+    const anchorY = tk.y + (tk.ducking ? 18 : 30);
     const nodes = tk.scarf;
     nodes[0].x = anchorX;
     nodes[0].y = anchorY;
     for (let i = 1; i < nodes.length; i += 1) {
       const prev = nodes[i - 1];
       const cur = nodes[i];
-      const wave = Math.sin(state.time * 13 - i * 0.9) * (tk.hiding ? 1.5 : 4.2);
-      const targetX = prev.x - 10.5 - (forwardSpeed > 0 ? 1.5 : 0);
+      const wave = Math.sin(state.time * 13 - i * 0.9) * (tk.hiding ? 1.5 : state.dashTimer > 0 ? 6.2 : 4.2);
+      const targetX = prev.x - 10.5 - (forwardSpeed > 0 ? 1.6 : 0);
       const targetY = prev.y + wave * 0.45 - tk.vy * 0.004;
       const lerp = Math.min(1, dt * 22);
       cur.x += (targetX - cur.x) * lerp;
@@ -271,13 +298,14 @@ export function createWorld(initialSeed = 1) {
   }
 
   function finishRun(outcome) {
+    const modeCfg = MODES[state.mode];
     state.screen = SCREEN_OVER;
     state.outcome = outcome;
     if (outcome === 'escaped') {
-      state.score += 500 + state.lives * 100;
+      state.score += Math.round((600 + state.lives * 150) * modeCfg.scoreMult);
       state.feedbackText = 'SAFE IN THE AUTUMN WOODS!';
       state.feedbackTimer = 3;
-      emitParticles('feather', state.turkey.x + 30, state.turkey.y + 30, 22, 260, 320);
+      emitParticles('feather', state.turkey.x + 30, state.turkey.y + 30, 24, 260, 320);
       state.events.push('escaped');
     } else {
       state.feedbackText = 'FARMER CORNERED THE TURKEY!';
@@ -285,11 +313,41 @@ export function createWorld(initialSeed = 1) {
       emitParticles('feather', state.turkey.x + 28, state.turkey.y + 36, 16, 220, 260);
       state.events.push('caught');
     }
-    if (state.score > savedBest) {
-      savedBest = state.score;
-      state.bestScore = savedBest;
-      saveBestScore(savedBest);
+    state.gradeInfo = evaluateRunGrade(state);
+    state.medals = computeRunMedals(state);
+    const saved = saveRunRecords(state, state.gradeInfo, state.medals);
+    state.bestScore = saved.records.bestScore;
+    state.bestTime = saved.records.bestTime;
+    state.bestGrade = saved.records.bestGrade;
+    state.newlyUnlockedMedals = saved.newlyUnlocked;
+  }
+
+  function applyDamage(reasonText, eventTag) {
+    const tk = state.turkey;
+    const ch = state.chaser;
+    if (tk.invulnTimer > 0) return false;
+    state.lives -= 1;
+    state.combo = 0;
+    state.comboTimer = 0;
+    tk.invulnTimer = TURKEY_CFG.invulnDuration;
+    tk.stumbleTimer = 0.45;
+    tk.squashX = 1.28;
+    tk.squashY = 0.72;
+    ch.gap = Math.max(CHASER_CFG.minGap, ch.gap - CHASER_CFG.hitPenaltyGap);
+    ch.mode = 'lunging';
+    ch.modeTimer = CHASER_CFG.lungeDuration;
+    state.shakeTimer = 0.28;
+    state.shakeMag = 7;
+    state.feedbackText = reasonText;
+    state.feedbackTimer = 1.25;
+    addPopup('OUCH!', tk.x + 20, tk.y - 16, 'alert');
+    emitParticles('feather', tk.x + 28, tk.y + 24, 12, 220, 250);
+    state.events.push(eventTag);
+    if (state.lives <= 0 || ch.gap <= CHASER_CFG.minGap) {
+      finishRun('caught');
+      return true;
     }
+    return false;
   }
 
   function step(dt, controls = {}) {
@@ -305,9 +363,7 @@ export function createWorld(initialSeed = 1) {
       return state.events;
     }
 
-    if (state.screen === SCREEN_PAUSED) {
-      return state.events;
-    }
+    if (state.screen === SCREEN_PAUSED) return state.events;
 
     if (state.screen === SCREEN_OVER) {
       updateScarf(dt, state.outcome === 'escaped' ? 180 : 0);
@@ -317,6 +373,7 @@ export function createWorld(initialSeed = 1) {
       return state.events;
     }
 
+    const modeCfg = MODES[state.mode];
     state.runTime += dt;
     const tk = state.turkey;
     const ch = state.chaser;
@@ -332,12 +389,48 @@ export function createWorld(initialSeed = 1) {
     if (state.zoneBannerTimer > 0) state.zoneBannerTimer = Math.max(0, state.zoneBannerTimer - dt);
     if (state.feedbackTimer > 0) state.feedbackTimer = Math.max(0, state.feedbackTimer - dt);
     if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+    if (state.dashTimer > 0) state.dashTimer = Math.max(0, state.dashTimer - dt);
+    if (state.dashCooldown > 0) state.dashCooldown = Math.max(0, state.dashCooldown - dt);
+    if (state.decoyCooldown > 0) state.decoyCooldown = Math.max(0, state.decoyCooldown - dt);
+    if (state.comboTimer > 0) {
+      state.comboTimer = Math.max(0, state.comboTimer - dt);
+      if (state.comboTimer === 0) state.combo = 0;
+    }
 
     if (tk.invulnTimer > 0) tk.invulnTimer = Math.max(0, tk.invulnTimer - dt);
     if (tk.stumbleTimer > 0) tk.stumbleTimer = Math.max(0, tk.stumbleTimer - dt);
     if (tk.flapTimer > 0) tk.flapTimer = Math.max(0, tk.flapTimer - dt);
 
-    // Check nearby hiding cover in world coordinates.
+    // Feather Dash ability
+    if (controls.dashPressed && state.dashCooldown <= 0 && !tk.hiding) {
+      state.dashTimer = TURKEY_CFG.dashDuration;
+      state.dashCooldown = TURKEY_CFG.dashCooldown;
+      ch.gap = Math.min(CHASER_CFG.maxGap, ch.gap + 42);
+      tk.squashX = 1.32;
+      tk.squashY = 0.76;
+      bumpCombo();
+      emitParticles('feather', tk.x + 8, tk.y + 34, 9, 170, 130);
+      addPopup('FEATHER DASH!', tk.x + 16, tk.y - 24, 'gold');
+      state.events.push('dash');
+    }
+
+    // Gobble Decoy ability
+    if (controls.decoyPressed && state.decoyCooldown <= 0) {
+      state.decoyCooldown = TURKEY_CFG.decoyCooldown;
+      state.decoys.push({
+        id: Math.floor(state.time * 1000) + state.decoys.length,
+        x: state.distancePx + tk.x - 16,
+        y: GROUND_Y,
+        life: TURKEY_CFG.decoyDuration,
+        maxLife: TURKEY_CFG.decoyDuration,
+        baited: false,
+      });
+      emitParticles('feather', tk.x, GROUND_Y - 24, 6, 120, 140);
+      addPopup('GOBBLE DECOY!', tk.x + 10, tk.y - 26, 'gold');
+      state.events.push('decoy');
+    }
+
+    // Check nearby hiding cover in world coordinates
     const turkeyWorldX = state.distancePx + tk.x;
     let activeCover = null;
     for (let i = 0; i < state.covers.length; i += 1) {
@@ -363,9 +456,18 @@ export function createWorld(initialSeed = 1) {
           state.feedbackTimer = 1.1;
           addPopup('SPOTTED!', tk.x + 20, tk.y - 18, 'alert');
           state.events.push('spotted');
+        } else if (tk.hideTimer >= 0.42) {
+          state.stealthSlips += 1;
+          const bonus = Math.round(150 * modeCfg.scoreMult * comboMult());
+          state.score += bonus;
+          bumpCombo();
+          state.feedbackText = 'SLIPPED PAST FARMER!';
+          state.feedbackTimer = 1.1;
+          addPopup(`SLIPPED PAST! +${bonus}`, tk.x + 14, tk.y - 22, 'sage');
+          state.events.push('stealth');
         }
       }
-    } else if (wantsHide && activeCover && tk.grounded) {
+    } else if (wantsHide && activeCover && tk.grounded && state.dashTimer <= 0) {
       tk.hiding = true;
       tk.hideTimer = 0;
       ch.mode = 'searching';
@@ -377,7 +479,7 @@ export function createWorld(initialSeed = 1) {
       state.events.push('hide');
     }
 
-    // Ducking & height adjustments (tucking head works on ground and mid-descent)
+    // Ducking & height transitions
     tk.ducking = tk.hiding || wantsDuck;
     const desiredHeight = tk.ducking ? TURKEY_CFG.duckHeight : TURKEY_CFG.standHeight;
     if (tk.height !== desiredHeight) {
@@ -421,9 +523,15 @@ export function createWorld(initialSeed = 1) {
       }
     }
 
-    // Vertical physics
-    const speedMult = tk.hiding ? 0.56 : tk.stumbleTimer > 0 ? 0.72 : 1.0;
-    const forwardSpeed = currentZone.speed * speedMult;
+    // Speed scales by Zone, Dash, Stumble, Hiding, and Roast Mode
+    const speedMult = tk.hiding
+      ? 0.56
+      : state.dashTimer > 0
+        ? TURKEY_CFG.dashSpeedMult
+        : tk.stumbleTimer > 0
+          ? 0.72
+          : 1.0;
+    const forwardSpeed = currentZone.speed * modeCfg.speedMult * speedMult;
 
     if (!tk.grounded) {
       const fallBoost = wantsDuck ? 1.85 : 1.0;
@@ -440,112 +548,174 @@ export function createWorld(initialSeed = 1) {
       }
     } else {
       tk.stridePhase += dt * (forwardSpeed * 0.036);
-      if (Math.floor((tk.stridePhase - dt * forwardSpeed * 0.036) / Math.PI) !== Math.floor(tk.stridePhase / Math.PI)) {
+      if (state.dashTimer > 0 && Math.floor(state.time * 28) !== Math.floor((state.time - dt) * 28)) {
+        emitParticles('feather', tk.x + 6, tk.y + 34, 1, 80, 70);
+      } else if (Math.floor((tk.stridePhase - dt * forwardSpeed * 0.036) / Math.PI) !== Math.floor(tk.stridePhase / Math.PI)) {
         emitParticles('dust', tk.x + 12, GROUND_Y - 2, 2, 70, 50);
       }
     }
 
-    // Smoothly return squash-and-stretch to 1.0
     tk.squashX += (1 - tk.squashX) * Math.min(1, dt * 13);
     tk.squashY += (1 - tk.squashY) * Math.min(1, dt * 13);
 
-    // Advance along route
     const deltaX = forwardSpeed * dt;
     state.distancePx += deltaX;
     state.distanceYards = Math.min(ROUTE_YARDS, state.distancePx / PX_PER_YARD);
-    state.score += Math.floor(deltaX * 0.08);
+    state.score += Math.floor(deltaX * 0.08 * modeCfg.scoreMult);
 
-    // Update Farmer chaser AI
+    // Update Decoys & Farmer bait interaction
+    const farmerScreenX = tk.x - ch.gap - 44;
+    for (let i = state.decoys.length - 1; i >= 0; i -= 1) {
+      const dc = state.decoys[i];
+      dc.life -= dt;
+      const dSx = dc.x - state.distancePx;
+      if (!dc.baited && farmerScreenX + 26 >= dSx - 16 && farmerScreenX <= dSx + 54) {
+        dc.baited = true;
+        dc.life = Math.min(dc.life, 0.8);
+        ch.mode = 'baited';
+        ch.modeTimer = CHASER_CFG.baitedDuration;
+        ch.gap = Math.min(CHASER_CFG.maxGap, ch.gap + 75);
+        state.decoyBaits += 1;
+        const bonus = Math.round(175 * modeCfg.scoreMult * comboMult());
+        state.score += bonus;
+        bumpCombo();
+        state.feedbackText = 'FARMER BAITED BY DECOY!';
+        state.feedbackTimer = 1.1;
+        addPopup(`BAITED! +${bonus}`, dSx + 12, GROUND_Y - 82, 'gold');
+        emitParticles('feather', dSx, GROUND_Y - 24, 9, 140, 150);
+        state.events.push('baited');
+      }
+      if (dc.life <= 0) state.decoys.splice(i, 1);
+    }
+
+    // Farmer Chaser AI (chasing / searching / baited / spotted / cornering / lunging + net throw)
+    if (ch.netCooldown > 0) ch.netCooldown = Math.max(0, ch.netCooldown - dt);
     if (ch.modeTimer > 0) {
       ch.modeTimer = Math.max(0, ch.modeTimer - dt);
-      if (ch.modeTimer === 0 && !tk.hiding) {
-        ch.mode = 'chasing';
-      }
+      if (ch.modeTimer === 0 && !tk.hiding) ch.mode = 'chasing';
     }
+
     if (tk.hiding) {
       ch.mode = 'searching';
       ch.gap = Math.min(CHASER_CFG.maxGap, ch.gap + CHASER_CFG.hideCooldownGain * dt);
+    } else if (ch.mode === 'baited') {
+      ch.gap = Math.min(CHASER_CFG.maxGap, ch.gap + 28 * dt);
+      ch.stridePhase += dt * 3;
     } else if (ch.mode === 'spotted') {
       ch.gap = Math.max(CHASER_CFG.minGap, ch.gap - 42 * dt);
       ch.stridePhase += dt * 16;
     } else if (ch.mode === 'lunging') {
       ch.stridePhase += dt * 18;
     } else {
-      // Gentle pressure keeps farmer visible without unfair passive drain
-      const pressure = currentZone.id === 2 ? -1.4 : currentZone.id === 1 ? -0.4 : 1.5;
+      const pressure = (currentZone.id >= 3 ? -2.2 : currentZone.id >= 1 ? -0.9 : 1.0) * modeCfg.speedMult;
       ch.gap = Math.min(CHASER_CFG.maxGap, Math.max(CHASER_CFG.minGap, ch.gap + pressure * dt));
-      ch.stridePhase += dt * (11.5 + currentZone.id * 1.4);
+      ch.stridePhase += dt * (11.5 + currentZone.id * 1.1);
+      if (ch.gap <= CHASER_CFG.cornerGap) {
+        ch.mode = 'cornering';
+        if (currentZone.id >= 2 && ch.netCooldown <= 0 && state.distanceYards < ROUTE_YARDS - 40) {
+          ch.netCooldown = CHASER_CFG.netCooldown;
+          state.projectiles.push({
+            id: Math.floor(state.time * 1000) + state.projectiles.length,
+            kind: 'thrown_net',
+            x: state.distancePx + farmerScreenX + 26,
+            y: GROUND_Y - 76,
+            vx: forwardSpeed + 265,
+            vy: -135,
+            radius: 20,
+            rot: 0,
+            hit: false,
+            cleared: false,
+          });
+          emitParticles('dust', farmerScreenX + 24, GROUND_Y - 76, 5, 90, 90);
+          state.events.push('net_throw');
+        }
+      } else if (ch.mode === 'cornering') {
+        ch.mode = 'chasing';
+      }
     }
 
-    // Update hazards, collisions & close calls
     const tx1 = tk.x + 10;
     const ty1 = tk.y + 8;
     const tx2 = tk.x + tk.width - 10;
     const ty2 = tk.y + tk.height - 4;
 
+    // Update Farmer thrown nets
+    for (let i = state.projectiles.length - 1; i >= 0; i -= 1) {
+      const pr = state.projectiles[i];
+      pr.x += pr.vx * dt;
+      pr.vy += 420 * dt;
+      pr.y += pr.vy * dt;
+      pr.rot += dt * 7;
+      const sx = pr.x - state.distancePx;
+      if (pr.y > GROUND_Y + 20 || sx > CANVAS_LIMIT_X) {
+        state.projectiles.splice(i, 1);
+        continue;
+      }
+      if (!pr.hit && !tk.hiding && state.dashTimer <= 0) {
+        if (tx2 > sx - pr.radius && tx1 < sx + pr.radius && ty2 > pr.y - pr.radius && ty1 < pr.y + pr.radius) {
+          pr.hit = true;
+          state.projectiles.splice(i, 1);
+          if (applyDamage('SNAGGED BY FARMER NET!', 'hit_net')) return state.events;
+          continue;
+        }
+      } else if (!pr.cleared && sx > tx2 + 12) {
+        pr.cleared = true;
+        state.closeCalls += 1;
+        const pts = Math.round(50 * modeCfg.scoreMult * comboMult());
+        state.score += pts;
+        bumpCombo();
+        addPopup(`DODGED NET! +${pts}`, tk.x + 16, tk.y - 24, 'gold');
+        state.events.push('close_call');
+      }
+    }
+
+    // Hazards & close calls
     for (let i = 0; i < state.hazards.length; i += 1) {
       const hz = state.hazards[i];
       if (hz.speedX !== 0) {
         const approxScreenX = hz.x - state.distancePx;
-        if (approxScreenX < 1180 && approxScreenX > -280) {
+        if (approxScreenX < 1220 && approxScreenX > -280) {
           hz.x += hz.speedX * dt;
         }
       }
 
       const sx = hz.x - state.distancePx;
-      if (sx > 1400 || sx + hz.width < -220) continue;
+      if (sx > 1420 || sx + hz.width < -220) continue;
 
       let sy = GROUND_Y - hz.yBottomOffset - hz.height;
-      let sw = hz.width;
-      let sh = hz.height;
-
-      if (hz.kind === 'knife_swing') {
-        const swing = Math.sin(state.time * 4.2 + hz.phase) * 18;
-        sy += swing * 0.35;
+      if (hz.kind === 'knife_swing' || hz.kind === 'grain_sack') {
+        sy += Math.sin(state.time * 4.2 + hz.phase) * 18 * 0.35;
       }
 
       const hx1 = sx + 12;
       const hy1 = sy + (hz.kind === 'oven' ? 20 : 12);
-      const hx2 = sx + sw - 12;
-      const hy2 = sy + sh - 6;
+      const hx2 = sx + hz.width - 12;
+      const hy2 = sy + hz.height - 6;
 
       if (!hz.hit && !tk.hiding && tx2 > hx1 && tx1 < hx2 && ty2 > hy1 && ty1 < hy2) {
         hz.hit = true;
-        if (tk.invulnTimer <= 0) {
-          state.lives -= 1;
-          tk.invulnTimer = TURKEY_CFG.invulnDuration;
-          tk.stumbleTimer = 0.45;
-          tk.squashX = 1.28;
-          tk.squashY = 0.72;
-          ch.gap = Math.max(CHASER_CFG.minGap, ch.gap - CHASER_CFG.hitPenaltyGap);
-          ch.mode = 'lunging';
-          ch.modeTimer = CHASER_CFG.lungeDuration;
-          state.shakeTimer = 0.28;
-          state.shakeMag = 7;
-          state.feedbackText = hz.kind === 'oven' ? 'SCORCHED BY THE OVEN!' : hz.kind.startsWith('knife') ? 'CLIPPED BY A CARVING KNIFE!' : 'STUMBLED! FARMER CLOSES IN!';
-          state.feedbackTimer = 1.25;
-          addPopup('OUCH!', tk.x + 20, tk.y - 16, 'alert');
-          emitParticles('feather', tk.x + 28, tk.y + 24, 12, 220, 250);
-          state.events.push('hit_' + hz.kind);
-          if (state.lives <= 0 || ch.gap <= CHASER_CFG.minGap) {
-            finishRun('caught');
-            return state.events;
-          }
-        }
-      } else if (!hz.cleared && !hz.hit && sx + sw < tk.x) {
+        const msg = hz.kind === 'oven'
+          ? 'SCORCHED BY THE OVEN!'
+          : hz.kind.startsWith('knife')
+            ? 'CLIPPED BY A CARVING KNIFE!'
+            : 'STUMBLED! FARMER CLOSES IN!';
+        if (applyDamage(msg, 'hit_' + hz.kind)) return state.events;
+      } else if (!hz.cleared && !hz.hit && sx + hz.width < tk.x) {
         hz.cleared = true;
         const verticalMargin = Math.min(Math.abs(ty2 - hy1), Math.abs(hy2 - ty1));
-        if (verticalMargin < 40 || hz.kind === 'oven' || hz.kind.startsWith('knife')) {
+        if (verticalMargin < 42 || hz.kind === 'oven' || hz.kind.startsWith('knife')) {
           state.closeCalls += 1;
-          state.score += 40;
+          bumpCombo();
+          const pts = Math.round(45 * modeCfg.scoreMult * comboMult());
+          state.score += pts;
           ch.gap = Math.min(CHASER_CFG.maxGap, ch.gap + CHASER_CFG.closeCallBonusGap);
-          addPopup('CLOSE CALL! +40', tk.x + 18, tk.y - 22, 'gold');
+          addPopup(`CLOSE CALL! +${pts}`, tk.x + 18, tk.y - 22, 'gold');
           state.events.push('close_call');
         }
       }
     }
 
-    // Collectibles
+    // Collectibles with combo multiplier
     for (let i = 0; i < state.items.length; i += 1) {
       const it = state.items[i];
       if (it.collected) continue;
@@ -554,29 +724,31 @@ export function createWorld(initialSeed = 1) {
       const sy = GROUND_Y - it.yOffset - it.height;
       if (tx2 + 6 > sx && tx1 - 6 < sx + it.width && ty2 + 6 > sy && ty1 - 6 < sy + it.height) {
         it.collected = true;
-        state.score += it.points;
+        bumpCombo();
+        const pts = Math.round(it.points * modeCfg.scoreMult * comboMult());
+        state.score += pts;
         if (it.kind === 'pumpkin') {
           state.pumpkinCount += 1;
-          addPopup('+50', sx + 12, sy - 26, 'orange');
+          addPopup(`+${pts}`, sx + 12, sy - 26, 'orange');
           emitParticles('spark', sx + 14, sy + 14, 7, 130, 120);
           state.events.push('pumpkin');
         } else {
           state.cornCount += 1;
-          addPopup('+25', sx + 12, sy - 26, 'gold');
+          addPopup(`+${pts}`, sx + 12, sy - 26, 'gold');
           emitParticles('spark', sx + 12, sy + 14, 5, 100, 100);
           state.events.push('corn');
         }
       }
     }
 
-    // Kitchen oven ambient ember emission
-    if (currentZone.id === 2 && Math.floor(state.time * 18) !== Math.floor((state.time - dt) * 18)) {
+    // Kitchen oven ambient embers
+    if (currentZone.id === 4 && Math.floor(state.time * 18) !== Math.floor((state.time - dt) * 18)) {
       for (let i = 0; i < state.hazards.length; i += 1) {
         const hz = state.hazards[i];
         if (hz.kind !== 'oven') continue;
         const sx = hz.x - state.distancePx;
         if (sx > -40 && sx < 1300) {
-          emitParticles('ember', sx + 56, GROUND_Y - 46, 1, 55, 160);
+          emitParticles('ember', sx + 56, GROUND_Y - 44, 1, 55, 160);
         }
       }
     }
@@ -591,12 +763,14 @@ export function createWorld(initialSeed = 1) {
     return state.events;
   }
 
-  reset(initialSeed, SCREEN_TITLE);
+  const CANVAS_LIMIT_X = 1360;
+  reset(initialSeed, SCREEN_TITLE, 'standard');
 
   return {
     state,
     reset,
     startRun,
+    toggleMode,
     togglePause,
     step,
   };

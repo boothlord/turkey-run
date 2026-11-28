@@ -324,37 +324,62 @@ export function drawChaser(ctx, state) {
   ctx.arc(12.2, -120, 1.8, 0, Math.PI * 2);
   ctx.fill();
 
-  // Crooked wide-brimmed hat bouncing with stride
+  // Hat bouncing with stride: pleated Chef Toque in Kitchen, farm hat outdoors
   const hatBounce = isRunning ? Math.sin(ch.stridePhase * 2) * 3.5 : 0;
   const hatTilt = isRunning ? Math.cos(ch.stridePhase) * 0.06 - 0.08 : -0.08;
   ctx.save();
   ctx.translate(1, -133 + hatBounce);
   ctx.rotate(hatTilt);
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 32, 7.5, 0, 0, Math.PI * 2);
-  ctx.strokeStyle = PALETTE.wheat;
-  ctx.lineWidth = 5;
-  ctx.stroke();
-  ctx.fillStyle = PALETTE.ochre;
-  ctx.fill();
-  ctx.strokeStyle = PALETTE.espresso;
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  if (isKitchen) {
+    ctx.beginPath();
+    ctx.moveTo(-16, -2);
+    ctx.lineTo(-19, -20);
+    ctx.bezierCurveTo(-24, -36, -6, -42, 2, -37);
+    ctx.bezierCurveTo(14, -44, 26, -34, 21, -20);
+    ctx.lineTo(17, -2);
+    ctx.closePath();
+    ctx.strokeStyle = PALETTE.wheat;
+    ctx.lineWidth = 4.6;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.cream;
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.espresso;
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.cranberry;
+    ctx.fillRect(-16, -6, 33, 5);
+    ctx.strokeRect(-16, -6, 33, 5);
+  } else {
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 32, 7.5, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = PALETTE.wheat;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.ochre;
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.espresso;
+    ctx.lineWidth = 3;
+    ctx.stroke();
 
-  ctx.beginPath();
-  ctx.moveTo(-14, -1);
-  ctx.lineTo(-11, -19);
-  ctx.lineTo(13, -17);
-  ctx.lineTo(15, -1);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = PALETTE.cranberry;
-  ctx.fillRect(-12, -6, 26, 4.5);
+    ctx.beginPath();
+    ctx.moveTo(-14, -1);
+    ctx.lineTo(-11, -19);
+    ctx.lineTo(13, -17);
+    ctx.lineTo(15, -1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.cranberry;
+    ctx.fillRect(-12, -6, 26, 4.5);
+  }
   ctx.restore();
 
-  // Raised arm holding soft glowing lantern or forged roasting fork
-  const armAngle = isSearching ? -0.78 + Math.sin(state.time * 5) * 0.14 : Math.sin(ch.stridePhase) * 0.44 - 0.34;
+  // Raised arm holding soft glowing lantern or elevated Chef carving implement
+  const armAngle = isKitchen
+    ? Math.sin(ch.stridePhase) * 0.24 - 0.68
+    : isSearching
+      ? -0.78 + Math.sin(state.time * 5) * 0.14
+      : Math.sin(ch.stridePhase) * 0.44 - 0.34;
   ctx.save();
   ctx.translate(14, -92);
   ctx.rotate(armAngle);
@@ -365,27 +390,27 @@ export function drawChaser(ctx, state) {
   ctx.moveTo(0, 0);
   ctx.lineTo(28, -14);
   ctx.stroke();
-  ctx.strokeStyle = PALETTE.barnRed;
+  ctx.strokeStyle = isKitchen ? PALETTE.cream : PALETTE.barnRed;
   ctx.lineWidth = 5.5;
   ctx.stroke();
 
   if (isKitchen) {
     ctx.strokeStyle = PALETTE.wheat;
-    ctx.lineWidth = 6.2;
+    ctx.lineWidth = 6.8;
     ctx.beginPath();
-    ctx.moveTo(24, -12);
-    ctx.lineTo(54, -24);
-    ctx.moveTo(54, -24);
-    ctx.lineTo(70, -33);
-    ctx.moveTo(54, -24);
-    ctx.lineTo(70, -19);
+    ctx.moveTo(22, -11);
+    ctx.lineTo(62, -30);
+    ctx.moveTo(62, -30);
+    ctx.lineTo(80, -40);
+    ctx.moveTo(62, -30);
+    ctx.lineTo(80, -24);
     ctx.stroke();
 
     ctx.strokeStyle = PALETTE.espresso;
-    ctx.lineWidth = 4.2;
+    ctx.lineWidth = 4.6;
     ctx.stroke();
     ctx.strokeStyle = PALETTE.steelGleam;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.6;
     ctx.stroke();
   } else {
     // Soft multi-stop radial lantern falloff without hard polygon edges

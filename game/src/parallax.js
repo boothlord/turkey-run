@@ -718,6 +718,57 @@ function drawKitchenBackdrop(ctx, state) {
     ctx.fill();
     ctx.stroke();
 
+    // Lower brick-dado oak shelf with preserve jars, stacked pans & hanging dried herbs
+    const shelfY = 378;
+    ctx.fillStyle = PALETTE.bark;
+    ctx.fillRect(bx + 62, shelfY, 396, 10);
+    ctx.strokeRect(bx + 62, shelfY, 396, 10);
+    ctx.fillRect(bx + 90, shelfY + 10, 12, 16);
+    ctx.fillRect(bx + 418, shelfY + 10, 12, 16);
+
+    // Stocked preserve jars (cranberry, golden honey, sage herbs)
+    const jarSpecs = [
+      [88, 22, 32, PALETTE.cranberry],
+      [120, 26, 36, PALETTE.ochre],
+      [154, 20, 28, PALETTE.sage],
+      [184, 24, 34, PALETTE.burntOrange],
+    ];
+    for (const [jx, jw, jh, jcol] of jarSpecs) {
+      ctx.fillStyle = jcol;
+      ctx.fillRect(bx + jx, shelfY - jh, jw, jh);
+      ctx.strokeRect(bx + jx, shelfY - jh, jw, jh);
+      ctx.fillStyle = PALETTE.linen;
+      ctx.fillRect(bx + jx - 2, shelfY - jh - 5, jw + 4, 6);
+      ctx.strokeRect(bx + jx - 2, shelfY - jh - 5, jw + 4, 6);
+    }
+
+    // Stacked copper & iron skillets on the shelf
+    for (let s = 0; s < 3; s += 1) {
+      const sy = shelfY - 10 - s * 10;
+      const sw = 74 - s * 10;
+      const sx = bx + 236 + s * 5;
+      ctx.fillStyle = s === 1 ? '#C9652B' : PALETTE.steelDark;
+      ctx.fillRect(sx, sy, sw, 9);
+      ctx.strokeRect(sx, sy, sw, 9);
+      ctx.fillStyle = PALETTE.espresso;
+      ctx.fillRect(sx + sw, sy + 2, 24, 4);
+    }
+
+    // Hanging herb bundles below the shelf
+    for (let h = 0; h < 3; h += 1) {
+      const hx = bx + 344 + h * 36;
+      ctx.fillStyle = h === 1 ? PALETTE.ochre : PALETTE.sage;
+      ctx.beginPath();
+      ctx.moveTo(hx, shelfY + 10);
+      ctx.lineTo(hx - 11, shelfY + 46);
+      ctx.lineTo(hx + 11, shelfY + 46);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = PALETTE.scarfCrimson;
+      ctx.fillRect(hx - 4, shelfY + 14, 8, 5);
+    }
+
     // Chimney masonry sconce lantern
     ctx.fillStyle = '#7C331E';
     ctx.fillRect(bx + 514, 24, 114, 290);
@@ -856,51 +907,53 @@ function drawCarvingKnife(ctx, x, y, width, height, angle, time) {
   ctx.save();
   ctx.translate(x + width * 0.5, y + height * 0.5);
   ctx.rotate(angle);
-  ctx.scale(1.48, 1.48);
+  ctx.scale(1.42, 1.32);
 
-  // Walnut handle with brass rivets
+  // Slim walnut chef handle with brass bolster & 3 rivets
   ctx.fillStyle = PALETTE.bark;
   ctx.strokeStyle = PALETTE.espresso;
-  ctx.lineWidth = 2.6;
-  ctx.fillRect(12, -8, 30, 16);
-  ctx.strokeRect(12, -8, 30, 16);
+  ctx.lineWidth = 2.4;
+  ctx.fillRect(18, -4.5, 32, 9);
+  ctx.strokeRect(18, -4.5, 32, 9);
 
   ctx.fillStyle = PALETTE.goldAmber;
-  ctx.fillRect(9, -9, 5, 18);
+  for (const rx of [25, 34, 43]) {
+    ctx.beginPath();
+    ctx.arc(rx, 0, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillRect(14, -5.5, 5, 11);
+  ctx.strokeRect(14, -5.5, 5, 11);
 
-  // Gleaming forged carving blade pointing left with bright steel rim
+  // Long, slim tapered carving knife blade pointing left with needle tip
   ctx.beginPath();
-  ctx.moveTo(12, -10);
-  ctx.lineTo(-50, -5);
-  ctx.quadraticCurveTo(-60, 3, -34, 14);
-  ctx.lineTo(12, 10);
+  ctx.moveTo(14, -5);
+  ctx.lineTo(-42, -4.5);
+  ctx.lineTo(-68, -1.5);
+  ctx.quadraticCurveTo(-52, 5.5, -24, 6);
+  ctx.lineTo(14, 5);
   ctx.closePath();
   ctx.strokeStyle = PALETTE.wheat;
-  ctx.lineWidth = 4.6;
+  ctx.lineWidth = 4;
   ctx.stroke();
   ctx.fillStyle = PALETTE.steelGleam;
   ctx.fill();
   ctx.strokeStyle = PALETTE.espresso;
-  ctx.lineWidth = 2.6;
+  ctx.lineWidth = 2.4;
   ctx.stroke();
 
+  // Crisp bevel shadow & bright slicing edge glint
   ctx.fillStyle = PALETTE.steelMid;
   ctx.beginPath();
-  ctx.moveTo(11, 4);
-  ctx.lineTo(-37, 7);
-  ctx.lineTo(-34, 12);
-  ctx.lineTo(11, 9);
+  ctx.moveTo(12, 1.5);
+  ctx.lineTo(-46, 2);
+  ctx.quadraticCurveTo(-24, 5.2, 12, 4.4);
   ctx.closePath();
   ctx.fill();
 
   const glintAlpha = 0.72 + 0.28 * Math.sin(time * 10);
   ctx.fillStyle = `rgba(255, 255, 245, ${glintAlpha.toFixed(2)})`;
-  ctx.beginPath();
-  ctx.moveTo(-32, -7);
-  ctx.lineTo(-8, -8);
-  ctx.lineTo(-19, 3);
-  ctx.closePath();
-  ctx.fill();
+  ctx.fillRect(-38, -3.4, 34, 2.2);
   ctx.restore();
 }
 
@@ -1041,12 +1094,26 @@ export function drawHazards(ctx, state) {
       ctx.strokeRect(sx + 10, sy + 26, 16, hz.height - 26);
       ctx.strokeRect(sx + hz.width - 26, sy + 26, 16, hz.height - 26);
     } else if (hz.kind === 'oven') {
-      // Roaring Arched Masonry Brick Hearth Oven with warm glow rim
-      const glow = ctx.createRadialGradient(sx + hz.width * 0.5, sy + 56, 12, sx + hz.width * 0.5, sy + 56, 136);
-      glow.addColorStop(0, 'rgba(255, 136, 48, 0.65)');
+      // Roaring Arched Masonry Brick Hearth Oven with flickering floor light spill
+      const flicker = Math.sin(state.time * 18 + hz.phase) * 5;
+      const floorSpill = ctx.createLinearGradient(0, sy + 78, 0, sy + hz.height + 92);
+      floorSpill.addColorStop(0, `rgba(255, 162, 54, ${(0.56 + flicker * 0.015).toFixed(2)})`);
+      floorSpill.addColorStop(0.55, 'rgba(255, 118, 36, 0.24)');
+      floorSpill.addColorStop(1, 'rgba(255, 96, 24, 0)');
+      ctx.fillStyle = floorSpill;
+      ctx.beginPath();
+      ctx.moveTo(sx + 10, sy + hz.height - 4);
+      ctx.lineTo(sx + hz.width - 10, sy + hz.height - 4);
+      ctx.lineTo(sx + hz.width + 62, sy + hz.height + 90);
+      ctx.lineTo(sx - 62, sy + hz.height + 90);
+      ctx.closePath();
+      ctx.fill();
+
+      const glow = ctx.createRadialGradient(sx + hz.width * 0.5, sy + 56, 14, sx + hz.width * 0.5, sy + 56, 152);
+      glow.addColorStop(0, 'rgba(255, 148, 52, 0.72)');
       glow.addColorStop(1, 'rgba(255, 100, 30, 0)');
       ctx.fillStyle = glow;
-      ctx.fillRect(sx - 56, sy - 44, hz.width + 112, hz.height + 76);
+      ctx.fillRect(sx - 64, sy - 48, hz.width + 128, hz.height + 84);
 
       ctx.strokeStyle = PALETTE.wheat;
       ctx.lineWidth = 4.6;
@@ -1072,27 +1139,26 @@ export function drawHazards(ctx, state) {
       ctx.fill();
       ctx.stroke();
 
-      const flicker = Math.sin(state.time * 18 + hz.phase) * 5;
       ctx.fillStyle = PALETTE.hearthEmber;
       ctx.beginPath();
-      ctx.moveTo(sx + 20, sy + 78);
-      ctx.quadraticCurveTo(sx + 34, sy + 24 + flicker, sx + 48, sy + 64);
-      ctx.quadraticCurveTo(sx + 58, sy + 14 - flicker, sx + 72, sy + 64);
-      ctx.quadraticCurveTo(sx + 84, sy + 28 + flicker, sx + hz.width - 20, sy + 78);
+      ctx.moveTo(sx + 18, sy + 78);
+      ctx.quadraticCurveTo(sx + 32, sy + 18 + flicker, sx + 47, sy + 60);
+      ctx.quadraticCurveTo(sx + 58, sy + 10 - flicker, sx + 73, sy + 60);
+      ctx.quadraticCurveTo(sx + 86, sy + 22 + flicker, sx + hz.width - 18, sy + 78);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = PALETTE.goldAmber;
       ctx.beginPath();
-      ctx.moveTo(sx + 28, sy + 78);
-      ctx.quadraticCurveTo(sx + 44, sy + 40 - flicker * 0.6, sx + 56, sy + 68);
-      ctx.quadraticCurveTo(sx + 68, sy + 36 + flicker * 0.6, sx + hz.width - 28, sy + 78);
+      ctx.moveTo(sx + 26, sy + 78);
+      ctx.quadraticCurveTo(sx + 44, sy + 36 - flicker * 0.7, sx + 56, sy + 66);
+      ctx.quadraticCurveTo(sx + 68, sy + 32 + flicker * 0.7, sx + hz.width - 26, sy + 78);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = PALETTE.cream;
       ctx.beginPath();
-      ctx.ellipse(sx + hz.width * 0.5, sy + 72, 13, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx + hz.width * 0.5, sy + 71, 15, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#473832';
@@ -1111,17 +1177,29 @@ export function drawHazards(ctx, state) {
       ctx.fillRect(cx - 12, sy - 6, 24, 14);
       ctx.strokeRect(cx - 12, sy - 6, 24, 14);
       const tilt = Math.sin(state.time * 4.2 + hz.phase) * 0.24;
+      ctx.strokeStyle = PALETTE.wheat;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(cx, sy + 18, 48, 0.4, 1.3);
+      ctx.stroke();
       drawCarvingKnife(ctx, sx, sy + 12, hz.width, hz.height - 16, tilt, state.time);
     } else if (hz.kind === 'knife_fly') {
-      ctx.strokeStyle = PALETTE.scarfCrimson;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = PALETTE.wheat;
       ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.moveTo(sx + hz.width + 6, sy + 8);
-      ctx.lineTo(sx + hz.width + 58, sy + 8);
-      ctx.moveTo(sx + hz.width + 12, sy + 20);
-      ctx.lineTo(sx + hz.width + 72, sy + 20);
+      ctx.moveTo(sx + hz.width + 6, sy + 9);
+      ctx.lineTo(sx + hz.width + 78, sy + 9);
+      ctx.moveTo(sx + hz.width + 14, sy + 20);
+      ctx.lineTo(sx + hz.width + 92, sy + 20);
       ctx.stroke();
-      drawCarvingKnife(ctx, sx, sy, hz.width, hz.height, 0, state.time);
+      ctx.strokeStyle = PALETTE.scarfCrimson;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(sx + hz.width + 10, sy + 14.5);
+      ctx.lineTo(sx + hz.width + 66, sy + 14.5);
+      ctx.stroke();
+      drawCarvingKnife(ctx, sx, sy, hz.width, hz.height, -0.06, state.time);
     } else if (hz.kind === 'roast_pan') {
       ctx.fillStyle = '#C45B27';
       ctx.fillRect(sx + 4, sy + 14, hz.width - 8, hz.height - 14);

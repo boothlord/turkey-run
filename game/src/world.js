@@ -414,7 +414,7 @@ export function createWorld(initialSeed = 1) {
       state.events.push('dash');
     }
 
-    // Gobble Decoy ability
+    // Straw decoy ability
     if (controls.decoyPressed && state.decoyCooldown <= 0) {
       state.decoyCooldown = TURKEY_CFG.decoyCooldown;
       state.decoys.push({
@@ -426,7 +426,6 @@ export function createWorld(initialSeed = 1) {
         baited: false,
       });
       emitParticles('feather', tk.x, GROUND_Y - 24, 6, 120, 140);
-      addPopup('GOBBLE DECOY!', tk.x + 10, tk.y - 26, 'gold');
       state.events.push('decoy');
     }
 

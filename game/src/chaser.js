@@ -57,20 +57,6 @@ export function drawDecoysAndProjectiles(ctx, state) {
     ctx.moveTo(19, -43);
     ctx.lineTo(14, -38);
     ctx.stroke();
-
-    // Comic "GOBBLE!" callout badge
-    if (!dc.baited) {
-      ctx.rotate(-sway);
-      ctx.fillStyle = PALETTE.cream;
-      ctx.strokeStyle = PALETTE.espresso;
-      ctx.lineWidth = 2.4;
-      ctx.fillRect(-38, -78, 76, 22);
-      ctx.strokeRect(-38, -78, 76, 22);
-      ctx.fillStyle = PALETTE.cranberry;
-      ctx.font = 'bold 12px Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('GOBBLE!', 0, -63);
-    }
     ctx.restore();
   }
 

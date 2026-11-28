@@ -40,11 +40,12 @@ function autopilotControls(state, shotName) {
 
   // Slip past searches briefly inside safe covers when no immediate hazard threatens
   const safeDistance = nearest ? nearestSx - tkRight : Infinity;
+  const allowHide = shotName === 'escaped' || (shotName === 'kitchen' && state.distanceYards < 1300);
   if (tk.hiding) {
     if (tk.hideTimer < 0.56 && safeDistance > 130) {
       duckHeld = true;
     }
-  } else if (tk.nearCover && tk.grounded && safeDistance > 175 && state.stealthSlips < 3 && state.distanceYards > 95) {
+  } else if (allowHide && tk.nearCover && tk.grounded && safeDistance > 175 && state.stealthSlips < 3 && state.distanceYards > 95) {
     hidePressed = true;
     duckHeld = true;
   }
@@ -53,23 +54,27 @@ function autopilotControls(state, shotName) {
   for (let i = 0; i < state.projectiles.length; i += 1) {
     const pr = state.projectiles[i];
     const px = pr.x - state.distancePx;
-    if (px >= tkLeft - 12 && px <= tkRight + 90 && state.dashCooldown <= 0) {
+    if (px >= tkLeft - 12 && px <= tkRight + 90 && state.dashCooldown <= 0 && shotName !== 'farm') {
       dashPressed = true;
       break;
     }
   }
 
-  if (shotName === 'farm' && state.distanceYards >= 74 && state.dashCooldown <= 0 && safeDistance > 60) {
-    dashPressed = true;
+  if (shotName === 'farm' && state.decoyCooldown <= 0 && state.distanceYards >= 74 && state.distanceYards <= 78) {
+    decoyPressed = true;
   } else if (shotName === 'escaped' && state.decoyCooldown <= 0 && state.chaser.gap < 175 && state.distanceYards > 120) {
     decoyPressed = true;
   }
 
-  if (shotName === 'kitchen' && state.zoneId === 4 && state.dashCooldown <= 0 && safeDistance > 210) {
-    dashPressed = true;
-  }
+  const intentionalGraze =
+    shotName === 'kitchen' &&
+    state.distanceYards >= 1530 &&
+    state.distanceYards < 1595 &&
+    state.lives === 3 &&
+    nearest &&
+    !OVERHEAD.has(nearest.kind);
 
-  if (nearest && !duckHeld) {
+  if (nearest && !duckHeld && !intentionalGraze) {
     const sx = nearestSx;
     const relSpeed = baseSpeed - (nearest.speedX || 0);
     if (OVERHEAD.has(nearest.kind)) {
@@ -147,22 +152,25 @@ export function stageShot(shotName, world) {
   if (shotName === 'kitchen') {
     const maxSteps = Math.floor(150 / STEP);
     for (let i = 0; i < maxSteps; i += 1) {
-      world.step(STEP, autopilotControls(world.state, 'kitchen'));
+      const ctrl = autopilotControls(world.state, 'kitchen');
       const st = world.state;
-      if (st.screen === SCREEN_OVER) break;
+      let ovenNear = false;
+      let knifeNear = false;
       if (st.zoneId === 4 && st.distanceYards >= 1630) {
-        let ovenNear = false;
-        let knifeNear = false;
         for (let j = 0; j < st.hazards.length; j += 1) {
           const hz = st.hazards[j];
           const sx = hz.x - st.distancePx;
-          if (hz.kind === 'oven' && sx >= 330 && sx <= 510) ovenNear = true;
+          if (hz.kind === 'oven' && sx >= 330 && sx <= 490) ovenNear = true;
           if ((hz.kind === 'knife_fly' || hz.kind === 'knife_swing') && sx >= 220 && sx <= 860) knifeNear = true;
         }
         if (ovenNear && knifeNear && !st.turkey.grounded && st.turkey.y < GROUND_Y - st.turkey.height - 62) {
+          if (st.dashCooldown <= 0) ctrl.dashPressed = true;
+          world.step(STEP, ctrl);
           break;
         }
       }
+      world.step(STEP, ctrl);
+      if (st.screen === SCREEN_OVER) break;
     }
     return;
   }

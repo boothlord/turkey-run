@@ -237,6 +237,42 @@ export function drawDeckleBroadsheet(ctx, x, y, w, h) {
   ctx.restore();
 }
 
+export function makeGrad(ctx, x0, y0, x1, y1, stops) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  for (let i = 0; i < stops.length; i += 2) g.addColorStop(stops[i], stops[i + 1]);
+  return g;
+}
+
+export function drawSegs(ctx, segs) {
+  ctx.beginPath();
+  for (let i = 0; i < segs.length; i += 4) {
+    ctx.moveTo(segs[i], segs[i + 1]);
+    ctx.lineTo(segs[i + 2], segs[i + 3]);
+  }
+  ctx.stroke();
+}
+
+export function drawRect(ctx, x, y, w, h) {
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeRect(x, y, w, h);
+}
+
+export function drawCircle(ctx, x, y, r, stroke = true) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  if (stroke) ctx.stroke();
+}
+
+export function drawPoly(ctx, pts, stroke = true) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0], pts[1]);
+  for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+  ctx.closePath();
+  ctx.fill();
+  if (stroke) ctx.stroke();
+}
+
 export function drawChiselStrokes(ctx, strokes, color, width = 2) {
   ctx.save();
   ctx.strokeStyle = color;

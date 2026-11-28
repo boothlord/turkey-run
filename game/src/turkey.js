@@ -20,16 +20,27 @@ export function drawTurkey(ctx, state) {
   ctx.ellipse(cx, GROUND_Y + 3, 34 * shadowScale, 9 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Feather Dash speed-lines behind hero
+  // Feather Dash speed-lines and warm golden silhouette afterimage
   if (state.dashTimer > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.36;
+    ctx.fillStyle = PALETTE.goldAmber;
+    ctx.beginPath();
+    ctx.ellipse(cx - 32, footY - 38, 28, 22, -0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx - 18, footY - 62, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
     ctx.strokeStyle = PALETTE.wheat;
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = 3.6;
     ctx.lineCap = 'round';
     for (let s = 0; s < 3; s += 1) {
-      const ly = tk.y + 16 + s * 18;
+      const ly = tk.y + 14 + s * 19;
       ctx.beginPath();
-      ctx.moveTo(tk.x - 14 - s * 10, ly);
-      ctx.lineTo(tk.x - 76 - s * 14, ly);
+      ctx.moveTo(tk.x - 16 - s * 10, ly);
+      ctx.lineTo(tk.x - 86 - s * 14, ly);
       ctx.stroke();
     }
   }
@@ -80,7 +91,7 @@ export function drawTurkey(ctx, state) {
   ctx.restore();
 
   // Scaled body anchored at feet: grounded proportions on title, readable action scale during runs
-  const bodyScale = state.screen === 'title' ? 1.06 : 1.22;
+  const bodyScale = state.screen === 'title' ? 1.16 : 1.24;
   ctx.translate(cx, footY);
   ctx.scale(tk.squashX * bodyScale, tk.squashY * bodyScale);
 

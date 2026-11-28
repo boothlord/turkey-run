@@ -126,13 +126,13 @@ function drawAbilityBar(ctx, x, y, text, cooldown, maxCooldown) {
 
   ctx.textAlign = 'right';
   ctx.fillStyle = ready ? PALETTE.goldAmber : PALETTE.cream;
-  ctx.font = 'bold 16.5px "Trebuchet MS", sans-serif';
-  ctx.fillText(ready ? 'READY' : `${cooldown.toFixed(1)}s`, x + 232, y);
+  ctx.font = 'bold 16px "Trebuchet MS", sans-serif';
+  ctx.fillText(ready ? 'READY' : `${cooldown.toFixed(1)}s`, x + 196, y);
 
   ctx.fillStyle = PALETTE.espresso;
-  ctx.fillRect(x, y + 6, 232, 9);
+  ctx.fillRect(x, y + 6, 196, 9);
   ctx.fillStyle = ready ? PALETTE.goldAmber : PALETTE.cinnamon;
-  ctx.fillRect(x + 1, y + 7, Math.max(6, 230 * pct), 7);
+  ctx.fillRect(x + 1, y + 7, Math.max(6, 194 * pct), 7);
 }
 
 function drawWaxSealGrade(ctx, cx, cy, gradeInfo, escaped) {
@@ -242,13 +242,14 @@ export function drawHud(ctx, state) {
   ctx.textAlign = 'right';
   ctx.fillText(`${yards} / ${ROUTE_YARDS} yd`, 910, 42);
 
-  // Farmer proximity chip: green -> amber -> red as gap narrows
-  const farmerYd = Math.max(0, Math.round(state.chaser.gap / 10));
-  const chipSafe = farmerYd >= 15;
-  const chipWarn = farmerYd >= 8 && farmerYd < 15;
-  const chipBg = chipSafe ? '#2E6627' : chipWarn ? '#E39B24' : '#A81E17';
+  // Farmer proximity chip: green -> amber -> red as visual gap narrows
+  const farmerYd = Math.max(1, Math.round(state.chaser.gap / 20));
+  const chipSafe = farmerYd >= 10;
+  const chipWarn = farmerYd >= 7 && farmerYd < 10;
+  const chipBg = chipSafe ? '#2E6627' : chipWarn ? '#E39B24' : '#B81E17';
   const chipBorder = chipSafe ? '#BCE89B' : chipWarn ? PALETTE.espresso : PALETTE.wheat;
   const chipFg = chipWarn ? PALETTE.espresso : PALETTE.cream;
+  const chipLabel = farmerYd < 7 ? `DANGER ${farmerYd} yd!` : `FARMER ${farmerYd} yd`;
   ctx.fillStyle = chipBg;
   ctx.strokeStyle = chipBorder;
   ctx.lineWidth = 1.8;
@@ -258,7 +259,7 @@ export function drawHud(ctx, state) {
   ctx.font = 'bold 15.5px "Trebuchet MS", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`FARMER ${farmerYd} yd`, 688, 35);
+  ctx.fillText(chipLabel, 688, 35);
   ctx.textBaseline = 'alphabetic';
 
   const barX = 372;
@@ -327,12 +328,12 @@ export function drawHud(ctx, state) {
   }
   ctx.restore();
 
-  // Enlarged Upper-Left Abilities Plaque for crisp 512px thumbnail legibility
+  // Compact upper-left Abilities Plaque for crisp 512px thumbnail legibility
   if (state.screen === SCREEN_PLAY || state.screen === SCREEN_PAUSED) {
-    drawCarvedSignpost(ctx, 22, 108, 268, 92, { cut: 5 });
+    drawCarvedSignpost(ctx, 22, 108, 232, 82, { cut: 5 });
     ctx.save();
-    drawAbilityBar(ctx, 40, 132, 'DASH ⇧', state.dashCooldown, TURKEY_CFG.dashCooldown);
-    drawAbilityBar(ctx, 40, 171, 'DECOY E', state.decoyCooldown, TURKEY_CFG.decoyCooldown);
+    drawAbilityBar(ctx, 40, 129, 'DASH ⇧', state.dashCooldown, TURKEY_CFG.dashCooldown);
+    drawAbilityBar(ctx, 40, 165, 'DECOY E', state.decoyCooldown, TURKEY_CFG.decoyCooldown);
     ctx.restore();
   }
 
@@ -361,64 +362,64 @@ export function drawHud(ctx, state) {
 }
 
 export function drawTitleOverlay(ctx, state) {
-  const scrim = ctx.createLinearGradient(0, 0, 0, 300);
-  scrim.addColorStop(0, 'rgba(26, 15, 10, 0.54)');
+  const scrim = ctx.createLinearGradient(0, 0, 0, 260);
+  scrim.addColorStop(0, 'rgba(26, 15, 10, 0.52)');
   scrim.addColorStop(1, 'rgba(26, 15, 10, 0)');
   ctx.fillStyle = scrim;
-  ctx.fillRect(0, 0, CANVAS_WIDTH, 300);
+  ctx.fillRect(0, 0, CANVAS_WIDTH, 260);
 
   ctx.save();
   ctx.textAlign = 'center';
-  ctx.font = 'bold 90px Georgia, "Palatino Linotype", serif';
+  ctx.font = 'bold 84px Georgia, "Palatino Linotype", serif';
   ctx.lineJoin = 'round';
 
   ctx.fillStyle = PALETTE.espresso;
-  ctx.fillText('TURKEY RUN', CANVAS_WIDTH * 0.5 + 5, 124);
+  ctx.fillText('TURKEY RUN', CANVAS_WIDTH * 0.5 + 5, 110);
   ctx.lineWidth = 12;
   ctx.strokeStyle = PALETTE.espresso;
-  ctx.strokeText('TURKEY RUN', CANVAS_WIDTH * 0.5, 118);
+  ctx.strokeText('TURKEY RUN', CANVAS_WIDTH * 0.5, 104);
 
-  const titleGrad = ctx.createLinearGradient(0, 48, 0, 124);
+  const titleGrad = ctx.createLinearGradient(0, 38, 0, 110);
   titleGrad.addColorStop(0, PALETTE.cream);
   titleGrad.addColorStop(0.55, PALETTE.goldAmber);
   titleGrad.addColorStop(1, PALETTE.burntOrange);
   ctx.fillStyle = titleGrad;
-  ctx.fillText('TURKEY RUN', CANVAS_WIDTH * 0.5, 118);
+  ctx.fillText('TURKEY RUN', CANVAS_WIDTH * 0.5, 104);
 
   ctx.fillStyle = PALETTE.wheat;
   ctx.strokeStyle = PALETTE.espresso;
   ctx.lineWidth = 2.5;
   for (const side of [-1, 1]) {
-    const ox = CANVAS_WIDTH * 0.5 + side * 340;
+    const ox = CANVAS_WIDTH * 0.5 + side * 320;
     ctx.beginPath();
-    ctx.moveTo(ox, 78);
-    ctx.lineTo(ox + 12, 90);
-    ctx.lineTo(ox, 102);
-    ctx.lineTo(ox - 12, 90);
+    ctx.moveTo(ox, 66);
+    ctx.lineTo(ox + 12, 78);
+    ctx.lineTo(ox, 90);
+    ctx.lineTo(ox - 12, 78);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
   }
 
-  const cardX = 315;
-  const cardY = 148;
-  const cardW = 650;
-  const cardH = 150;
+  const cardX = 335;
+  const cardY = 126;
+  const cardW = 610;
+  const cardH = 124;
   drawDeckleBroadsheet(ctx, cardX, cardY, cardW, cardH);
 
   ctx.fillStyle = PALETTE.cranberry;
-  ctx.font = 'italic bold 24px Georgia, serif';
-  ctx.fillText('"Dinner is at six. He\'s not on the menu."', CANVAS_WIDTH * 0.5, cardY + 42);
+  ctx.font = 'italic bold 22px Georgia, serif';
+  ctx.fillText('"Dinner is at six. He\'s not on the menu."', CANVAS_WIDTH * 0.5, cardY + 34);
 
-  drawOrnamentalRule(ctx, CANVAS_WIDTH * 0.5, cardY + 60, 180);
+  drawOrnamentalRule(ctx, CANVAS_WIDTH * 0.5, cardY + 51, 175);
 
   ctx.fillStyle = PALETTE.espresso;
-  ctx.font = 'bold 16px "Trebuchet MS", sans-serif';
-  ctx.fillText('Outrun five harvest zones, drop decoys, hide, and dash free.', CANVAS_WIDTH * 0.5, cardY + 88);
+  ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
+  ctx.fillText('Outrun 5 zones · Dodge ovens & knives · Dash & decoy free.', CANVAS_WIDTH * 0.5, cardY + 76);
 
   ctx.fillStyle = PALETTE.bark;
-  ctx.font = 'bold 13.5px "Trebuchet MS", sans-serif';
-  ctx.fillText('Space: Jump/Flap  ·  Down: Duck/Hide  ·  Shift: Dash  ·  E: Decoy', CANVAS_WIDTH * 0.5, cardY + 118);
+  ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
+  ctx.fillText('Space: Jump/Flap  ·  Down: Duck/Hide  ·  Shift: Dash  ·  E: Decoy', CANVAS_WIDTH * 0.5, cardY + 102);
   ctx.restore();
 }
 
@@ -445,35 +446,35 @@ export function drawEndOverlay(ctx, state) {
   ctx.fillStyle = 'rgba(26, 15, 10, 0.44)';
   ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-  const cardX = 280;
-  const cardY = 64;
-  const cardW = 720;
-  const cardH = 356;
+  const cardX = 304;
+  const cardY = 56;
+  const cardW = 636;
+  const cardH = 334;
   drawDeckleBroadsheet(ctx, cardX, cardY, cardW, cardH);
 
   const escaped = state.outcome === 'escaped';
-  const titleCx = escaped ? 600 : 640;
+  const titleCx = escaped ? cardX + cardW * 0.5 - 24 : cardX + cardW * 0.5;
   ctx.textAlign = 'center';
-  ctx.font = 'bold 54px Georgia, serif';
+  ctx.font = 'bold 50px Georgia, serif';
   ctx.fillStyle = escaped ? '#2B4024' : PALETTE.cranberry;
-  ctx.fillText(escaped ? 'ESCAPED!' : 'CAUGHT!', titleCx, cardY + 58);
+  ctx.fillText(escaped ? 'ESCAPED!' : 'CAUGHT!', titleCx, cardY + 54);
 
   const gradeTag = state.gradeInfo ? ` · ${state.gradeInfo.title}` : '';
   ctx.fillStyle = PALETTE.espresso;
-  ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
+  ctx.font = 'bold 16px "Trebuchet MS", sans-serif';
   ctx.fillText(
     escaped
       ? `Out into the autumn woods${gradeTag}.`
       : 'Dinner is served · The pot wins this time',
     titleCx,
-    cardY + 90,
+    cardY + 84,
   );
 
   if (escaped && state.gradeInfo) {
-    drawWaxSealGrade(ctx, cardX + cardW - 68, cardY + 58, state.gradeInfo, escaped);
+    drawWaxSealGrade(ctx, cardX + cardW - 64, cardY + 56, state.gradeInfo, escaped);
   }
 
-  drawOrnamentalRule(ctx, titleCx, cardY + 109, 220);
+  drawOrnamentalRule(ctx, titleCx, cardY + 102, 200);
 
   // Unified editorial 4-column typographic ledger sized for 512px readability
   const timeLabel = escaped
@@ -485,9 +486,9 @@ export function drawEndOverlay(ctx, state) {
     { label: 'HARVEST', value: `${state.cornCount + state.pumpkinCount}` },
     { label: escaped ? 'BEST TIME' : 'TIME', value: timeLabel },
   ];
-  const colW = (cardW - 84) / 4;
-  const startX = cardX + 42;
-  const ledgerTop = cardY + 120;
+  const colW = (cardW - 72) / 4;
+  const startX = cardX + 36;
+  const ledgerTop = cardY + 112;
   for (let i = 0; i < stats.length; i += 1) {
     const cx = startX + colW * (i + 0.5);
     if (i > 0) {
@@ -496,47 +497,47 @@ export function drawEndOverlay(ctx, state) {
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(divX, ledgerTop + 4);
-      ctx.lineTo(divX, ledgerTop + 68);
+      ctx.lineTo(divX, ledgerTop + 64);
       ctx.stroke();
     }
     ctx.fillStyle = PALETTE.bark;
-    ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
-    ctx.fillText(stats[i].label, cx, ledgerTop + 18);
+    ctx.font = 'bold 13.5px "Trebuchet MS", sans-serif';
+    ctx.fillText(stats[i].label, cx, ledgerTop + 17);
 
     ctx.fillStyle = PALETTE.espresso;
-    ctx.font = 'bold 32px "Trebuchet MS", sans-serif';
-    ctx.fillText(stats[i].value, cx, ledgerTop + 53);
+    ctx.font = 'bold 30px "Trebuchet MS", sans-serif';
+    ctx.fillText(stats[i].value, cx, ledgerTop + 51);
   }
 
   // 4 Woodcut Challenge Medal Stamps
   const medals = state.medals || [];
-  const badgeW = 152;
-  const gap = 12;
+  const badgeW = 142;
+  const gap = 10;
   const rowX = cardX + (cardW - (medals.length * badgeW + (medals.length - 1) * gap)) * 0.5;
-  const rowY = cardY + 202;
+  const rowY = cardY + 190;
   for (let i = 0; i < medals.length; i += 1) {
     const m = medals[i];
     const bx = rowX + i * (badgeW + gap);
     ctx.fillStyle = m.earned ? PALETTE.wheat : 'rgba(199, 169, 116, 0.22)';
     ctx.strokeStyle = m.earned ? PALETTE.cranberry : PALETTE.parchmentEdge;
     ctx.lineWidth = m.earned ? 2.2 : 1.4;
-    ctx.fillRect(bx, rowY, badgeW, 54);
-    ctx.strokeRect(bx, rowY, badgeW, 54);
+    ctx.fillRect(bx, rowY, badgeW, 52);
+    ctx.strokeRect(bx, rowY, badgeW, 52);
 
     ctx.fillStyle = m.earned ? PALETTE.cranberry : PALETTE.bark;
-    ctx.font = 'bold 13.5px Georgia, serif';
-    ctx.fillText(m.earned ? `★ ${m.label}` : m.label, bx + badgeW * 0.5, rowY + 21);
+    ctx.font = 'bold 12.5px Georgia, serif';
+    ctx.fillText(m.earned ? `★ ${m.label}` : m.label, bx + badgeW * 0.5, rowY + 20);
 
     ctx.fillStyle = PALETTE.bark;
-    ctx.font = '11.5px "Trebuchet MS", sans-serif';
-    ctx.fillText(m.desc, bx + badgeW * 0.5, rowY + 41);
+    ctx.font = '11px "Trebuchet MS", sans-serif';
+    ctx.fillText(m.desc, bx + badgeW * 0.5, rowY + 39);
   }
 
   ctx.strokeStyle = PALETTE.parchmentEdge;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(cardX + 56, cardY + 272);
-  ctx.lineTo(cardX + cardW - 56, cardY + 272);
+  ctx.moveTo(cardX + 52, cardY + 258);
+  ctx.lineTo(cardX + cardW - 52, cardY + 258);
   ctx.stroke();
 
   ctx.restore();

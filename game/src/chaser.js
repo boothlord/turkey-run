@@ -147,7 +147,7 @@ function drawFarmerLeg(ctx, thighA, kneeBend, trouserCol) {
 export function drawChaser(ctx, state) {
   const ch = state.chaser;
   const isTitle = state.screen === 'title';
-  const fx = isTitle ? 210 : state.turkey.x - ch.gap - 44;
+  const fx = isTitle ? 255 : state.turkey.x - ch.gap - 44;
   if (fx < -160) return;
 
   const isKitchen = state.zoneId === 4;
@@ -157,12 +157,12 @@ export function drawChaser(ctx, state) {
   const isCornering = ch.mode === 'cornering';
   const isLunging = ch.mode === 'lunging';
   const isRunning = !isSearching && !isBaited;
-  const bob = isRunning ? Math.abs(Math.sin(ch.stridePhase)) * (isTitle ? 5.5 : 8.5) : 0;
-  const lean = isLunging || isCornering ? 0.28 : isSearching ? -0.02 : isBaited ? -0.1 : isTitle ? 0.2 : 0.22;
+  const bob = isRunning ? Math.abs(Math.sin(ch.stridePhase)) * (isTitle ? 6.5 : 8.5) : 0;
+  const lean = isLunging || isCornering ? 0.28 : isSearching ? -0.02 : isBaited ? -0.1 : isTitle ? 0.24 : 0.22;
 
   ctx.save();
   ctx.translate(fx, GROUND_Y);
-  const chScale = isTitle ? 1.14 : 1.22;
+  const chScale = isTitle ? 1.2 : 1.24;
   ctx.scale(chScale, chScale);
 
   // Dark woodcut ground shadow
@@ -400,39 +400,43 @@ export function drawChaser(ctx, state) {
 
   if (isKitchen) {
     ctx.strokeStyle = PALETTE.wheat;
-    ctx.lineWidth = 6.8;
+    ctx.lineWidth = 7.6;
     ctx.beginPath();
     ctx.moveTo(22, -11);
-    ctx.lineTo(62, -30);
-    ctx.moveTo(62, -30);
-    ctx.lineTo(80, -40);
-    ctx.moveTo(62, -30);
-    ctx.lineTo(80, -24);
+    ctx.lineTo(66, -32);
+    ctx.moveTo(66, -32);
+    ctx.lineTo(86, -42);
+    ctx.moveTo(66, -32);
+    ctx.lineTo(86, -24);
     ctx.stroke();
 
     ctx.strokeStyle = PALETTE.espresso;
-    ctx.lineWidth = 4.6;
+    ctx.lineWidth = 5.4;
     ctx.stroke();
     ctx.strokeStyle = PALETTE.steelGleam;
-    ctx.lineWidth = 2.6;
+    ctx.lineWidth = 3;
     ctx.stroke();
   } else {
-    // Soft multi-stop radial lantern falloff without hard polygon edges
-    const spill = ctx.createRadialGradient(88, 6, 8, 88, 6, 138);
-    spill.addColorStop(0, isSearching || isCornering ? 'rgba(255, 224, 128, 0.32)' : 'rgba(255, 220, 120, 0.24)');
-    spill.addColorStop(0.55, 'rgba(255, 200, 82, 0.10)');
-    spill.addColorStop(1, 'rgba(255, 190, 68, 0)');
-    ctx.fillStyle = spill;
+    // Sweeping lantern searchlight beam & soft multi-stop radial falloff
+    const beam = ctx.createLinearGradient(34, 4, 240, 26);
+    beam.addColorStop(0, isSearching || isCornering || isTitle ? 'rgba(255, 232, 136, 0.34)' : 'rgba(255, 224, 128, 0.26)');
+    beam.addColorStop(0.65, 'rgba(255, 200, 82, 0.10)');
+    beam.addColorStop(1, 'rgba(255, 190, 68, 0)');
+    ctx.fillStyle = beam;
     ctx.beginPath();
-    ctx.arc(88, 6, 138, 0, Math.PI * 2);
+    ctx.moveTo(36, -2);
+    ctx.lineTo(246, -42);
+    ctx.arc(246, 22, 64, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.lineTo(36, 12);
+    ctx.closePath();
     ctx.fill();
 
-    const lGlow = ctx.createRadialGradient(34, 4, 2, 34, 4, 68);
-    lGlow.addColorStop(0, 'rgba(255, 236, 148, 0.82)');
-    lGlow.addColorStop(0.5, 'rgba(255, 198, 82, 0.26)');
+    const lGlow = ctx.createRadialGradient(34, 4, 2, 34, 4, 72);
+    lGlow.addColorStop(0, 'rgba(255, 236, 148, 0.88)');
+    lGlow.addColorStop(0.5, 'rgba(255, 198, 82, 0.30)');
     lGlow.addColorStop(1, 'rgba(255, 168, 48, 0)');
     ctx.fillStyle = lGlow;
-    ctx.fillRect(34 - 68, 4 - 68, 136, 136);
+    ctx.fillRect(34 - 72, 4 - 72, 144, 144);
 
     ctx.strokeStyle = PALETTE.espresso;
     ctx.lineWidth = 2.4;

@@ -26,7 +26,9 @@ Turkey Run is a woodblock-storybook offline escape game built in plain HTML5 Can
 - `game/src/zones.js`: Seeded deterministic route generator across five escalating zones (`2000 yd`)
 - `game/src/medals.js`: Run grading (`S`–`C` wax seal), challenge medals, and persistent best records
 - `game/src/world.js`: Simulation state machine, Feather Dash, Gobble Decoy, net projectiles, and collisions
-- `game/src/parallax.js`: Five-zone woodblock backdrops, hazards, knife telegraphs, and woods exit
+- `game/src/backdrops.js`: Five-zone woodblock backdrops, ground planes, hiding covers, and foreground framing
+- `game/src/hazards.js`: Farmyard obstacles, cast-iron 375F roasting oven, carving knives, collectibles, and sunlit woods exit
+- `game/src/particles.js`: Ambient autumn leaves, hearth embers, feather bursts, dash sparks, and comic popups
 - `game/src/turkey.js`: Rim-lit woodcut turkey hero, fanned tail, scarf physics, and dash trails
 - `game/src/chaser.js`: Active farmer AI (`chasing`, `searching`, `baited`, `spotted`, `cornering`), lantern cone, decoys, and nets
 - `game/src/hud.js`: Carved signposts, ability plaques, 5-zone trail bar, wax seal, and medal ledger

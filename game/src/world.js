@@ -186,7 +186,7 @@ export function createWorld(initialSeed = 1) {
     state.popups = [];
     state.events = [];
 
-    const startX = targetScreen === SCREEN_TITLE ? 455 : TURKEY_CFG.x;
+    const startX = targetScreen === SCREEN_TITLE ? 495 : TURKEY_CFG.x;
     const startY = GROUND_Y - TURKEY_CFG.standHeight;
     state.turkey = {
       x: startX,
@@ -356,10 +356,10 @@ export function createWorld(initialSeed = 1) {
     state.time += dt;
 
     if (state.screen === SCREEN_TITLE) {
-      state.turkey.stridePhase += dt * 7;
-      state.turkey.y = GROUND_Y - TURKEY_CFG.standHeight + Math.sin(state.time * 4.5) * 2.5;
-      state.chaser.stridePhase += dt * 4.2;
-      updateScarf(dt, 140);
+      state.turkey.stridePhase += dt * 8.4;
+      state.turkey.y = GROUND_Y - TURKEY_CFG.standHeight - Math.abs(Math.sin(state.time * 4.5)) * 7;
+      state.chaser.stridePhase += dt * 6.2;
+      updateScarf(dt, 180);
       updateAmbient(dt, 90);
       return state.events;
     }
@@ -406,7 +406,7 @@ export function createWorld(initialSeed = 1) {
     if (controls.dashPressed && state.dashCooldown <= 0 && !tk.hiding) {
       state.dashTimer = TURKEY_CFG.dashDuration;
       state.dashCooldown = TURKEY_CFG.dashCooldown;
-      ch.gap = Math.min(CHASER_CFG.maxGap, ch.gap + 42);
+      ch.gap = Math.min(CHASER_CFG.maxGap, ch.gap + 24);
       tk.squashX = 1.32;
       tk.squashY = 0.76;
       bumpCombo();

@@ -146,7 +146,8 @@ function drawFarmerLeg(ctx, thighA, kneeBend, trouserCol) {
 
 export function drawChaser(ctx, state) {
   const ch = state.chaser;
-  const fx = state.turkey.x - ch.gap - 44;
+  const isTitle = state.screen === 'title';
+  const fx = isTitle ? 210 : state.turkey.x - ch.gap - 44;
   if (fx < -160) return;
 
   const isKitchen = state.zoneId === 4;
@@ -156,12 +157,13 @@ export function drawChaser(ctx, state) {
   const isCornering = ch.mode === 'cornering';
   const isLunging = ch.mode === 'lunging';
   const isRunning = !isSearching && !isBaited;
-  const bob = isRunning ? Math.abs(Math.sin(ch.stridePhase)) * 8.5 : 0;
-  const lean = isLunging || isCornering ? 0.28 : isSearching ? -0.02 : isBaited ? -0.1 : state.screen === 'title' ? 0.14 : 0.22;
+  const bob = isRunning ? Math.abs(Math.sin(ch.stridePhase)) * (isTitle ? 5.5 : 8.5) : 0;
+  const lean = isLunging || isCornering ? 0.28 : isSearching ? -0.02 : isBaited ? -0.1 : isTitle ? 0.2 : 0.22;
 
   ctx.save();
   ctx.translate(fx, GROUND_Y);
-  ctx.scale(1.22, 1.22);
+  const chScale = isTitle ? 1.14 : 1.22;
+  ctx.scale(chScale, chScale);
 
   // Dark woodcut ground shadow
   ctx.fillStyle = 'rgba(26, 15, 10, 0.44)';
@@ -377,9 +379,11 @@ export function drawChaser(ctx, state) {
   // Raised arm holding soft glowing lantern or elevated Chef carving implement
   const armAngle = isKitchen
     ? Math.sin(ch.stridePhase) * 0.24 - 0.68
-    : isSearching
-      ? -0.78 + Math.sin(state.time * 5) * 0.14
-      : Math.sin(ch.stridePhase) * 0.44 - 0.34;
+    : isTitle
+      ? -0.78 + Math.sin(state.time * 4.5) * 0.16
+      : isSearching
+        ? -0.78 + Math.sin(state.time * 5) * 0.14
+        : Math.sin(ch.stridePhase) * 0.44 - 0.34;
   ctx.save();
   ctx.translate(14, -92);
   ctx.rotate(armAngle);

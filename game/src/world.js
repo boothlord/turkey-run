@@ -186,9 +186,10 @@ export function createWorld(initialSeed = 1) {
     state.popups = [];
     state.events = [];
 
+    const startX = targetScreen === SCREEN_TITLE ? 455 : TURKEY_CFG.x;
     const startY = GROUND_Y - TURKEY_CFG.standHeight;
     state.turkey = {
-      x: TURKEY_CFG.x,
+      x: startX,
       y: startY,
       vy: 0,
       width: TURKEY_CFG.width,
@@ -207,7 +208,7 @@ export function createWorld(initialSeed = 1) {
       squashY: 1,
       stridePhase: 0,
       flapTimer: 0,
-      scarf: makeScarfNodes(TURKEY_CFG.x + 36, startY + 28),
+      scarf: makeScarfNodes(startX + 36, startY + 28),
     };
 
     state.chaser = {

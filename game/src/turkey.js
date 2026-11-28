@@ -79,10 +79,10 @@ export function drawTurkey(ctx, state) {
   ctx.stroke();
   ctx.restore();
 
-  // Scaled body anchored at feet for instant thumbnail readability
-  const titleZoom = state.screen === 'title' ? 1.42 : 1.34;
+  // Scaled body anchored at feet: grounded proportions on title, readable action scale during runs
+  const bodyScale = state.screen === 'title' ? 1.06 : 1.22;
   ctx.translate(cx, footY);
-  ctx.scale(tk.squashX * titleZoom, tk.squashY * titleZoom);
+  ctx.scale(tk.squashX * bodyScale, tk.squashY * bodyScale);
 
   const duckFactor = tk.ducking ? 0.62 : 1;
 
@@ -227,7 +227,7 @@ export function drawTurkey(ctx, state) {
   ctx.fill();
   ctx.stroke();
 
-  const panic = state.chaser.gap < 115 || tk.stumbleTimer > 0;
+  const panic = state.screen === 'title' || state.chaser.gap < 115 || tk.stumbleTimer > 0;
   ctx.fillStyle = PALETTE.goldAmber;
   ctx.beginPath();
   ctx.moveTo(headX + 12, headY - 4);

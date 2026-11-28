@@ -59,9 +59,9 @@ function autopilotControls(state, shotName) {
     }
   }
 
-  if (shotName === 'farm' && state.distanceYards >= 72 && state.decoyCooldown <= 0 && state.decoys.length === 0) {
-    decoyPressed = true;
-  } else if (shotName === 'escaped' && state.decoyCooldown <= 0 && state.chaser.gap < 195 && state.distanceYards > 120) {
+  if (shotName === 'farm' && state.distanceYards >= 74 && state.dashCooldown <= 0 && safeDistance > 60) {
+    dashPressed = true;
+  } else if (shotName === 'escaped' && state.decoyCooldown <= 0 && state.chaser.gap < 175 && state.distanceYards > 120) {
     decoyPressed = true;
   }
 
@@ -120,14 +120,26 @@ export function stageShot(shotName, world) {
     for (let i = 0; i < maxSteps; i += 1) {
       world.step(STEP, autopilotControls(world.state, 'farm'));
       const st = world.state;
-      if (st.distanceYards >= 78 && st.decoys.length > 0 && !st.turkey.grounded && st.turkey.y < GROUND_Y - st.turkey.height - 52) {
+      if (st.distanceYards >= 78 && !st.turkey.grounded && st.turkey.y < GROUND_Y - st.turkey.height - 52) {
         const leapingHay = st.hazards.some((hz) => {
           if (hz.kind !== 'hay_bale' && hz.kind !== 'hay_stack_tall') return false;
           const sx = hz.x - st.distancePx;
           return sx > st.turkey.x - 18 && sx < st.turkey.x + 125;
         });
-        if (leapingHay && st.score >= 120) break;
+        if (leapingHay && st.score >= 120 && st.chaser.mode === 'chasing') break;
       }
+    }
+    return;
+  }
+
+  if (shotName === 'caught') {
+    const maxSteps = Math.floor(30 / STEP);
+    for (let i = 0; i < maxSteps; i += 1) {
+      world.step(STEP, {});
+      if (world.state.screen === SCREEN_OVER) break;
+    }
+    for (let i = 0; i < 10; i += 1) {
+      world.step(STEP, {});
     }
     return;
   }

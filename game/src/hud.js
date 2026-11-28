@@ -435,39 +435,42 @@ export function drawEndOverlay(ctx, state) {
   drawDeckleBroadsheet(ctx, cardX, cardY, cardW, cardH);
 
   const escaped = state.outcome === 'escaped';
+  const titleCx = escaped ? 600 : 640;
   ctx.textAlign = 'center';
   ctx.font = 'bold 54px Georgia, serif';
   ctx.fillStyle = escaped ? '#2B4024' : PALETTE.cranberry;
-  ctx.fillText(escaped ? 'ESCAPED!' : 'CAUGHT!', 600, cardY + 58);
+  ctx.fillText(escaped ? 'ESCAPED!' : 'CAUGHT!', titleCx, cardY + 58);
 
   const gradeTag = state.gradeInfo ? ` · ${state.gradeInfo.title}` : '';
   ctx.fillStyle = PALETTE.espresso;
-  ctx.font = 'bold 16.5px "Trebuchet MS", sans-serif';
+  ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
   ctx.fillText(
     escaped
       ? `Out into the autumn woods${gradeTag}.`
-      : 'Cornered by the farmer before reaching the woods.',
-    600,
+      : 'Dinner is served · The pot wins this time',
+    titleCx,
     cardY + 90,
   );
 
-  if (state.gradeInfo) {
+  if (escaped && state.gradeInfo) {
     drawWaxSealGrade(ctx, cardX + cardW - 68, cardY + 58, state.gradeInfo, escaped);
   }
 
-  drawOrnamentalRule(ctx, 600, cardY + 109, 220);
+  drawOrnamentalRule(ctx, titleCx, cardY + 109, 220);
 
-  // Unified editorial 4-column typographic ledger
-  const bestTimeLabel = state.bestTime !== null ? `${state.bestTime.toFixed(1)}s` : `${state.runTime.toFixed(1)}s`;
+  // Unified editorial 4-column typographic ledger sized for 512px readability
+  const timeLabel = escaped
+    ? (state.bestTime !== null ? `${state.bestTime.toFixed(1)}s` : `${state.runTime.toFixed(1)}s`)
+    : `${state.runTime.toFixed(1)}s`;
   const stats = [
     { label: 'DISTANCE', value: `${Math.floor(state.distanceYards)} yd` },
     { label: 'SCORE', value: String(state.score) },
     { label: 'HARVEST', value: `${state.cornCount + state.pumpkinCount}` },
-    { label: 'BEST TIME', value: bestTimeLabel },
+    { label: escaped ? 'BEST TIME' : 'TIME', value: timeLabel },
   ];
   const colW = (cardW - 84) / 4;
   const startX = cardX + 42;
-  const ledgerTop = cardY + 122;
+  const ledgerTop = cardY + 120;
   for (let i = 0; i < stats.length; i += 1) {
     const cx = startX + colW * (i + 0.5);
     if (i > 0) {
@@ -476,16 +479,16 @@ export function drawEndOverlay(ctx, state) {
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(divX, ledgerTop + 4);
-      ctx.lineTo(divX, ledgerTop + 64);
+      ctx.lineTo(divX, ledgerTop + 68);
       ctx.stroke();
     }
     ctx.fillStyle = PALETTE.bark;
-    ctx.font = 'bold 11.5px "Trebuchet MS", sans-serif';
+    ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
     ctx.fillText(stats[i].label, cx, ledgerTop + 18);
 
     ctx.fillStyle = PALETTE.espresso;
-    ctx.font = 'bold 26px "Trebuchet MS", sans-serif';
-    ctx.fillText(stats[i].value, cx, ledgerTop + 50);
+    ctx.font = 'bold 32px "Trebuchet MS", sans-serif';
+    ctx.fillText(stats[i].value, cx, ledgerTop + 53);
   }
 
   // 4 Woodcut Challenge Medal Stamps
@@ -504,12 +507,12 @@ export function drawEndOverlay(ctx, state) {
     ctx.strokeRect(bx, rowY, badgeW, 54);
 
     ctx.fillStyle = m.earned ? PALETTE.cranberry : PALETTE.bark;
-    ctx.font = 'bold 12px Georgia, serif';
+    ctx.font = 'bold 13.5px Georgia, serif';
     ctx.fillText(m.earned ? `★ ${m.label}` : m.label, bx + badgeW * 0.5, rowY + 21);
 
     ctx.fillStyle = PALETTE.bark;
-    ctx.font = '10.5px "Trebuchet MS", sans-serif';
-    ctx.fillText(m.desc, bx + badgeW * 0.5, rowY + 40);
+    ctx.font = '11.5px "Trebuchet MS", sans-serif';
+    ctx.fillText(m.desc, bx + badgeW * 0.5, rowY + 41);
   }
 
   ctx.strokeStyle = PALETTE.parchmentEdge;

@@ -174,10 +174,10 @@ export function drawChaser(ctx, state) {
   // Crisp woodcut speed streaks behind chaser during active chase
   if (isRunning && state.screen !== 'title') {
     const streaks = [
-      [-40, -108, -76],
-      [-34, -84, -84],
-      [-38, -58, -72],
-      [-44, -30, -78],
+      [-36, -108, -64],
+      [-32, -84, -70],
+      [-34, -58, -62],
+      [-38, -30, -66],
     ];
     ctx.lineCap = 'round';
     for (let i = 0; i < streaks.length; i += 1) {

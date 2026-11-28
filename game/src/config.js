@@ -34,16 +34,17 @@ export const TURKEY_CFG = {
 };
 
 export const CHASER_CFG = {
-  startGap: 215,
-  minGap: 24,
-  maxGap: 295,
-  hitPenaltyGap: 84,
+  startGap: 180,
+  minGap: 0,
+  maxGap: 215,
+  hitPenaltyGap: 68,
   closeCallBonusGap: 14,
-  hideCooldownGain: 80,
+  hideCooldownGain: 72,
+  cleanRecoverRate: 6.5,
   searchDuration: 1.35,
   spottedDuration: 0.95,
   lungeDuration: 0.65,
-  cornerGap: 112,
+  cornerGap: 100,
   netCooldown: 4.2,
   baitedDuration: 1.85,
 };

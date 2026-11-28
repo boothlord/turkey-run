@@ -104,6 +104,46 @@ export function drawDecoysAndProjectiles(ctx, state) {
   }
 }
 
+function drawFarmerLeg(ctx, thighA, kneeBend, trouserCol) {
+  const hipX = -1;
+  const hipY = -62;
+  const thighLen = 25;
+  const shinLen = 24;
+  const kx = hipX + Math.sin(thighA) * thighLen;
+  const ky = hipY + Math.cos(thighA) * thighLen;
+  const shinA = thighA - kneeBend;
+  const ax = kx + Math.sin(shinA) * shinLen;
+  const ay = ky + Math.cos(shinA) * shinLen;
+
+  ctx.strokeStyle = PALETTE.espresso;
+  ctx.lineWidth = 17;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(hipX, hipY);
+  ctx.lineTo(kx, ky);
+  ctx.lineTo(ax, ay);
+  ctx.stroke();
+
+  ctx.strokeStyle = trouserCol;
+  ctx.lineWidth = 11.5;
+  ctx.stroke();
+
+  // Turn-up cuff & buckled work boot
+  ctx.save();
+  ctx.translate(ax, ay);
+  ctx.rotate(-shinA * 0.45);
+  ctx.fillStyle = PALETTE.espresso;
+  ctx.strokeStyle = PALETTE.espresso;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(-8, -3, 21, 13, 3);
+  ctx.fill();
+  ctx.fillStyle = PALETTE.goldAmber;
+  ctx.fillRect(3, 1, 6, 4.5);
+  ctx.restore();
+}
+
 export function drawChaser(ctx, state) {
   const ch = state.chaser;
   const fx = state.turkey.x - ch.gap - 44;
@@ -115,8 +155,9 @@ export function drawChaser(ctx, state) {
   const isBaited = ch.mode === 'baited';
   const isCornering = ch.mode === 'cornering';
   const isLunging = ch.mode === 'lunging';
-  const bob = isSearching || isBaited ? 0 : Math.abs(Math.sin(ch.stridePhase)) * 7;
-  const lean = isLunging || isCornering ? 0.24 : isSearching ? -0.04 : isBaited ? -0.1 : 0.14;
+  const isRunning = !isSearching && !isBaited;
+  const bob = isRunning ? Math.abs(Math.sin(ch.stridePhase)) * 8.5 : 0;
+  const lean = isLunging || isCornering ? 0.28 : isSearching ? -0.02 : isBaited ? -0.1 : state.screen === 'title' ? 0.14 : 0.22;
 
   ctx.save();
   ctx.translate(fx, GROUND_Y);
@@ -125,34 +166,70 @@ export function drawChaser(ctx, state) {
   // Dark woodcut ground shadow
   ctx.fillStyle = 'rgba(26, 15, 10, 0.44)';
   ctx.beginPath();
-  ctx.ellipse(0, 3, 32, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 3, 34, 8, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  // Crisp woodcut speed streaks behind chaser during active chase
+  if (isRunning && state.screen !== 'title') {
+    const streaks = [
+      [-40, -108, -76],
+      [-34, -84, -84],
+      [-38, -58, -72],
+      [-44, -30, -78],
+    ];
+    ctx.lineCap = 'round';
+    for (let i = 0; i < streaks.length; i += 1) {
+      const [sx1, sy, sx2] = streaks[i];
+      const pulse = Math.sin(state.time * 16 + i * 1.4) * 6;
+      ctx.strokeStyle = PALETTE.espresso;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(sx1, sy);
+      ctx.lineTo(sx2 - pulse, sy);
+      ctx.stroke();
+      ctx.strokeStyle = PALETTE.wheat;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+    }
+  }
 
   ctx.translate(0, -bob);
   ctx.rotate(lean);
 
-  // Buckled farm boots
-  const stepA = isSearching || isBaited ? -5 : Math.sin(ch.stridePhase) * 16;
-  const stepB = isSearching || isBaited ? 9 : Math.sin(ch.stridePhase + Math.PI) * 16;
-  ctx.fillStyle = PALETTE.espresso;
-  ctx.fillRect(stepA - 8, -16, 18, 16);
-  ctx.fillRect(stepB - 8, -16, 18, 16);
-  ctx.fillStyle = PALETTE.goldAmber;
-  ctx.fillRect(stepA + 2, -13, 5, 4);
-  ctx.fillRect(stepB + 2, -13, 5, 4);
-
-  // Cuffed indigo work trousers
-  ctx.fillStyle = '#334054';
+  // Swinging back arm opposite lead arm
+  const backArmA = isRunning ? -Math.sin(ch.stridePhase) * 0.52 - 0.32 : 0.22;
+  ctx.save();
+  ctx.translate(-8, -92);
+  ctx.rotate(backArmA);
   ctx.strokeStyle = PALETTE.espresso;
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(-18, -68);
-  ctx.lineTo(18, -68);
-  ctx.lineTo(20, -15);
-  ctx.lineTo(-18, -15);
-  ctx.closePath();
-  ctx.fill();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(-14, 18);
+  ctx.lineTo(-4, 30);
   ctx.stroke();
+  ctx.strokeStyle = '#8F261A';
+  ctx.lineWidth = 5.5;
+  ctx.stroke();
+  ctx.fillStyle = '#D9A172';
+  ctx.beginPath();
+  ctx.arc(-4, 31, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Articulated mid-stride running legs
+  if (isRunning) {
+    const thighA = Math.sin(ch.stridePhase) * 0.72 + 0.12;
+    const bendA = 0.28 + Math.max(0, -Math.cos(ch.stridePhase)) * 0.82;
+    const thighB = Math.sin(ch.stridePhase + Math.PI) * 0.72 + 0.12;
+    const bendB = 0.28 + Math.max(0, -Math.cos(ch.stridePhase + Math.PI)) * 0.82;
+    drawFarmerLeg(ctx, thighB, bendB, '#263142');
+    drawFarmerLeg(ctx, thighA, bendA, '#374861');
+  } else {
+    drawFarmerLeg(ctx, -0.18, 0.08, '#263142');
+    drawFarmerLeg(ctx, 0.22, 0.14, '#374861');
+  }
 
   // Flaring barn-red wool coat with subtle cream rim-light
   ctx.beginPath();
@@ -247,9 +324,14 @@ export function drawChaser(ctx, state) {
   ctx.arc(12.2, -120, 1.8, 0, Math.PI * 2);
   ctx.fill();
 
-  // Crooked wide-brimmed hat with rim highlight & crimson ribbon
+  // Crooked wide-brimmed hat bouncing with stride
+  const hatBounce = isRunning ? Math.sin(ch.stridePhase * 2) * 3.5 : 0;
+  const hatTilt = isRunning ? Math.cos(ch.stridePhase) * 0.06 - 0.08 : -0.08;
+  ctx.save();
+  ctx.translate(1, -133 + hatBounce);
+  ctx.rotate(hatTilt);
   ctx.beginPath();
-  ctx.ellipse(1, -133, 32, 7.5, -0.08, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 32, 7.5, 0, 0, Math.PI * 2);
   ctx.strokeStyle = PALETTE.wheat;
   ctx.lineWidth = 5;
   ctx.stroke();
@@ -260,26 +342,31 @@ export function drawChaser(ctx, state) {
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.moveTo(-13, -134);
-  ctx.lineTo(-10, -152);
-  ctx.lineTo(14, -150);
-  ctx.lineTo(16, -134);
+  ctx.moveTo(-14, -1);
+  ctx.lineTo(-11, -19);
+  ctx.lineTo(13, -17);
+  ctx.lineTo(15, -1);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = PALETTE.cranberry;
-  ctx.fillRect(-11, -139, 26, 4.5);
+  ctx.fillRect(-12, -6, 26, 4.5);
+  ctx.restore();
 
-  // Raised arm holding wide lantern searchlight cone or forged roasting fork
-  const armAngle = isSearching ? -0.78 + Math.sin(state.time * 5) * 0.14 : Math.sin(ch.stridePhase) * 0.4 - 0.3;
+  // Raised arm holding soft glowing lantern or forged roasting fork
+  const armAngle = isSearching ? -0.78 + Math.sin(state.time * 5) * 0.14 : Math.sin(ch.stridePhase) * 0.44 - 0.34;
   ctx.save();
   ctx.translate(14, -92);
   ctx.rotate(armAngle);
   ctx.strokeStyle = PALETTE.espresso;
-  ctx.lineWidth = 4.5;
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(28, -14);
+  ctx.stroke();
+  ctx.strokeStyle = PALETTE.barnRed;
+  ctx.lineWidth = 5.5;
   ctx.stroke();
 
   if (isKitchen) {
@@ -301,25 +388,22 @@ export function drawChaser(ctx, state) {
     ctx.lineWidth = 2.4;
     ctx.stroke();
   } else {
-    const beamAlpha = isSearching || isCornering ? 0.46 : 0.34;
-    const beam = ctx.createLinearGradient(34, 4, 240, 26);
-    beam.addColorStop(0, `rgba(255, 224, 128, ${beamAlpha})`);
-    beam.addColorStop(0.65, `rgba(255, 206, 86, ${(beamAlpha * 0.45).toFixed(2)})`);
-    beam.addColorStop(1, 'rgba(255, 195, 70, 0)');
-    ctx.fillStyle = beam;
+    // Soft multi-stop radial lantern falloff without hard polygon edges
+    const spill = ctx.createRadialGradient(88, 6, 8, 88, 6, 138);
+    spill.addColorStop(0, isSearching || isCornering ? 'rgba(255, 224, 128, 0.32)' : 'rgba(255, 220, 120, 0.24)');
+    spill.addColorStop(0.55, 'rgba(255, 200, 82, 0.10)');
+    spill.addColorStop(1, 'rgba(255, 190, 68, 0)');
+    ctx.fillStyle = spill;
     ctx.beginPath();
-    ctx.moveTo(34, -2);
-    ctx.lineTo(240, -48);
-    ctx.lineTo(240, 74);
-    ctx.lineTo(34, 14);
-    ctx.closePath();
+    ctx.arc(88, 6, 138, 0, Math.PI * 2);
     ctx.fill();
 
-    const lGlow = ctx.createRadialGradient(34, 4, 2, 34, 4, 62);
-    lGlow.addColorStop(0, 'rgba(255, 236, 148, 0.88)');
+    const lGlow = ctx.createRadialGradient(34, 4, 2, 34, 4, 68);
+    lGlow.addColorStop(0, 'rgba(255, 236, 148, 0.82)');
+    lGlow.addColorStop(0.5, 'rgba(255, 198, 82, 0.26)');
     lGlow.addColorStop(1, 'rgba(255, 168, 48, 0)');
     ctx.fillStyle = lGlow;
-    ctx.fillRect(34 - 62, 4 - 62, 124, 124);
+    ctx.fillRect(34 - 68, 4 - 68, 136, 136);
 
     ctx.strokeStyle = PALETTE.espresso;
     ctx.lineWidth = 2.4;

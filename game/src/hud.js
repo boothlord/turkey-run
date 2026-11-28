@@ -222,6 +222,25 @@ export function drawHud(ctx, state) {
   ctx.textAlign = 'right';
   ctx.fillText(`${yards} / ${ROUTE_YARDS} yd`, 902, 42);
 
+  // Farmer proximity chip: green -> amber -> red as gap narrows
+  const farmerYd = Math.max(0, Math.round(state.chaser.gap / 10));
+  const chipSafe = farmerYd >= 15;
+  const chipWarn = farmerYd >= 8 && farmerYd < 15;
+  const chipBg = chipSafe ? '#2E6627' : chipWarn ? '#E39B24' : '#A81E17';
+  const chipBorder = chipSafe ? '#BCE89B' : chipWarn ? PALETTE.espresso : PALETTE.wheat;
+  const chipFg = chipWarn ? PALETTE.espresso : PALETTE.cream;
+  ctx.fillStyle = chipBg;
+  ctx.strokeStyle = chipBorder;
+  ctx.lineWidth = 1.8;
+  ctx.fillRect(596, 23, 168, 25);
+  ctx.strokeRect(596, 23, 168, 25);
+  ctx.fillStyle = chipFg;
+  ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`FARMER ${farmerYd} yd`, 680, 36);
+  ctx.textBaseline = 'alphabetic';
+
   const barX = 364;
   const barY = 61;
   const barW = 524;

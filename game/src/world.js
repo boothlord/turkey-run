@@ -606,8 +606,7 @@ export function createWorld(initialSeed = 1) {
     } else if (ch.mode === 'lunging') {
       ch.stridePhase += dt * 18;
     } else {
-      const pressure = (currentZone.id >= 3 ? -2.2 : currentZone.id >= 1 ? -0.9 : 1.0) * modeCfg.speedMult;
-      ch.gap = Math.min(CHASER_CFG.maxGap, Math.max(CHASER_CFG.minGap, ch.gap + pressure * dt));
+      ch.gap = Math.min(CHASER_CFG.maxGap, ch.gap + CHASER_CFG.cleanRecoverRate * dt);
       ch.stridePhase += dt * (11.5 + currentZone.id * 1.1);
       if (ch.gap <= CHASER_CFG.cornerGap) {
         ch.mode = 'cornering';
@@ -631,6 +630,11 @@ export function createWorld(initialSeed = 1) {
       } else if (ch.mode === 'cornering') {
         ch.mode = 'chasing';
       }
+    }
+
+    if (ch.gap <= 0) {
+      finishRun('caught');
+      return state.events;
     }
 
     const tx1 = tk.x + 10;

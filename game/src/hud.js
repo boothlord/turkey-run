@@ -105,7 +105,24 @@ function drawAbilityBar(ctx, x, y, text, cooldown, maxCooldown) {
   ctx.fillStyle = ready ? PALETTE.wheat : 'rgba(244, 230, 196, 0.78)';
   ctx.font = 'bold 17px "Trebuchet MS", "Segoe UI", "Segoe UI Symbol", sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(text, x, y);
+  if (text === 'DASH ⇧') {
+    ctx.fillText('DASH', x, y);
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const ax = x + 58;
+    ctx.moveTo(ax, y - 13);
+    ctx.lineTo(ax - 6, y - 6);
+    ctx.lineTo(ax - 2.5, y - 6);
+    ctx.lineTo(ax - 2.5, y);
+    ctx.lineTo(ax + 2.5, y);
+    ctx.lineTo(ax + 2.5, y - 6);
+    ctx.lineTo(ax + 6, y - 6);
+    ctx.closePath();
+    ctx.stroke();
+  } else {
+    ctx.fillText(text, x, y);
+  }
 
   ctx.textAlign = 'right';
   ctx.fillStyle = ready ? PALETTE.goldAmber : PALETTE.cream;
